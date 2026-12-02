@@ -125,7 +125,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden bg-[var(--card)] border border-[var(--border)] shadow-xl min-h-[460px]">
         <!-- Visual Column -->
         <div class="lg:col-span-6 relative min-h-[260px] lg:min-h-full bg-neutral-900 overflow-hidden">
-          <img id="intro-img" src="./public/renders/02-umbral-calle-florida.jpg" alt="Oxígeno Buenos Aires" class="w-full h-full object-cover transition-all duration-500">
+          <img id="intro-img" src="./public/renders/08-giro-90-medianeras.jpg" alt="Oxígeno Buenos Aires" class="w-full h-full object-cover transition-all duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
           <div class="absolute bottom-4 left-4 right-4 text-white">
             <span id="intro-img-tag" class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500 text-neutral-950 font-mono text-[10.5px] font-bold uppercase mb-1.5">Directriz 01</span>
@@ -141,7 +141,7 @@
               <h2 id="intro-title" class="text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-[var(--foreground)]"></h2>
             </div>
 
-            <p id="intro-lead" class="text-sm sm:text-[15px] text-[var(--foreground)]/85 leading-relaxed"></p>
+            <div id="intro-points" class="space-y-2.5"></div>
 
             <div id="intro-pillars" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1"></div>
           </div>
@@ -408,15 +408,19 @@
       const svView = document.getElementById('streetview-view');
       let svInitialized = false;
 
-      // 3-Page Intro Presentation
+      // 3-Page Intro Presentation (short highlighted paragraphs for effortless reading)
       const INTRO_PAGES = [
         {
           tag: 'Directriz 01 · Mucho más espacio verde',
           kicker: 'Del Microcentro al Biocentro',
           title: 'Crear mucho más espacio verde y devolverle aire a 50 manzanas',
-          lead: 'El Microcentro porteño tiene conectividad única y patrimonio irrepetible, pero hoy es una grilla asfixiada donde el verde más cercano queda a más de 450 metros. Nuestra primera directriz es multiplicar el espacio verde y el suelo permeable mediante cirugía urbana selectiva a mitad de cuadra: preservando cada edificio patrimonial (APH) y revelando los árboles añosos monumentales que ya viven escondidos dentro de las manzanas.',
-          img: './public/renders/02-umbral-calle-florida.jpg',
-          caption: 'Umbral sobre Calle Florida — Cirugía selectiva que abre paso al pulmón verde preservando el patrimonio APH.',
+          points: [
+            { head: 'Abrir aire donde hoy falta verde:', body: 'El verde más cercano queda a más de 450 m. Multiplicamos suelo permeable y sombra dentro de cada manzana.' },
+            { head: 'Cirugía urbana selectiva:', body: 'Removemos piezas bajas y obsoletas a mitad de cuadra, preservando el 100% de los edificios patrimoniales (APH).' },
+            { head: 'Revelar el verde oculto:', body: 'Ponemos en valor los árboles añosos monumentales (tipas, gomeros, jacarandás) que hoy ya viven escondidos en los pulmones.' },
+          ],
+          img: './public/renders/08-giro-90-medianeras.jpg',
+          caption: 'Pulmón de Manzana — Vegetación nativa, medianeras verdes y luz solar entrando al corazón del Microcentro.',
           pillars: [
             { val: '-3.5 °C', lbl: 'Menos isla de calor en verano' },
             { val: '< 60 m', lbl: 'Distancia real al espacio verde' },
@@ -427,7 +431,11 @@
           tag: 'Directriz 02 · Pulmones de manzana compartidos',
           kicker: 'Una ciudad poética dentro de la ciudad',
           title: 'Compartir los pulmones de manzana que empiezan a vivir',
-          lead: 'Hoy el interior de cada manzana es un contrafrente privado, oscuro y subutilizado. La segunda directriz es abrir y compartir esos pulmones, conectándolos a 0° y 90° en una red peatonal paralela y continua. Donde antes había medianeras ciegas y galpones, nacen patios gastronómicos, claustros de estudio con espejos de agua, anfiteatros culturales y jardines verticales que transforman el interior de manzana en la fachada más valiosa.',
+          points: [
+            { head: 'De patio oscuro a plaza compartida:', body: 'Los contrafrentes subutilizados se abren y se convierten en la fachada más valiosa de cada edificio.' },
+            { head: 'Red paralela a 0° y 90°:', body: 'Conectamos los pulmones entre sí formando un circuito peatonal continuo, fresco y silencioso lejos del tránsito.' },
+            { head: 'Programas que activan el día:', body: 'Patios gastronómicos, claustros de estudio, anfiteatros culturales, jardines verticales y nuevos balcones al sol.' },
+          ],
           img: './public/renders/03-patio-gastronomico.jpg',
           caption: 'Patio Gastronómico Porteño — Pulmones compartidos con jacarandás, pérgolas y medianeras verdes.',
           pillars: [
@@ -440,7 +448,11 @@
           tag: 'Directriz 03 · Que reviva todo el barrio',
           kicker: 'Respirar para volver a habitar',
           title: 'Que reviva todo el barrio gracias a poder respirar',
-          lead: 'Cuando el barrio vuelve a respirar, revive entero — de día y de noche. Al ganar sol, silencio y vista verde sobre el pulmón, reciclar torres de oficinas vacías en vivienda joven, coliving, academias y hostales se vuelve financieramente viable. La plusvalía capturada impulsa el efecto dominó por etapas (Piloto 4 → Corredor 15 → Red 50) y el Microcentro deja de vaciarse a las 19 hs para vivir seguro hasta medianoche ("Ojos en la calle").',
+          points: [
+            { head: 'Oficinas vacías que vuelven a habitarse:', body: 'Con sol, silencio y vista verde, reciclar torres en vivienda joven, coliving y hostales se vuelve rentable.' },
+            { head: 'Efecto dominó autofinanciado:', body: 'La plusvalía generada en cada etapa (Piloto 4 → Corredor 15 → Red 50) impulsa la siguiente.' },
+            { head: 'Vida segura después de las 19 hs:', body: 'Bares, librerías y ventanas residenciales mirando al pulmón generan "Ojos en la calle" hasta medianoche.' },
+          ],
           img: './public/renders/10-noche-ojos-en-la-calle.jpg',
           caption: 'Vida Nocturna (22:00 hs) — Pasajes iluminados, bares abiertos y ventanas residenciales mirando al pulmón.',
           pillars: [
@@ -462,7 +474,13 @@
         document.getElementById('intro-img-caption').textContent = pg.caption;
         document.getElementById('intro-kicker').textContent = pg.kicker;
         document.getElementById('intro-title').textContent = pg.title;
-        document.getElementById('intro-lead').textContent = pg.lead;
+
+        document.getElementById('intro-points').innerHTML = pg.points.map(pt => `
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] border-l-4 border-l-emerald-600 px-3.5 py-2.5 text-[13.5px] leading-snug">
+            <strong class="text-[var(--foreground)] font-semibold">${pt.head}</strong>
+            <span class="text-[var(--foreground)]/80"> ${pt.body}</span>
+          </div>
+        `).join('');
 
         document.getElementById('intro-pillars').innerHTML = pg.pillars.map(p => `
           <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3">
