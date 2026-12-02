@@ -252,47 +252,57 @@
   }
 
   function buildRealCity(json) {
-    const base = generateCity();
-    const enrich = json.parcelEnrichments || {};
-    const maxFloors = 12;
+    const rng = createRng(202604);
+    const blocks = (json.blocks || []).map((b, idx) => ({
+      ...b,
+      kit: KIT_KEYS[idx % KIT_KEYS.length],
+      medianera: MED_KEYS[idx % MED_KEYS.length],
+      pedestrianStreets: false,
+      isGalerias: Math.hypot(b.cx - (json.streetLines?.galerias?.[0] ?? 9999), b.cz - (json.streetLines?.galerias?.[1] ?? 9999)) < 65,
+    }));
 
-    for (const p of base.parcels) {
-      const e = enrich[p.id];
-      if (e) {
-        if (e.name) p.name = e.name;
-        if (e.streetName) p.streetName = e.streetName;
-        if (e.floors != null) {
-          p.floors = e.floors;
-          p.h = e.floors * 3.1;
-          p.builtM2 = Math.round(p.landM2 * p.floors * 0.85);
-        }
-        if (e.isPatrimonio) {
-          p.category = 'patrimonio';
-          p.aphLevel = e.aphLevel || 'APH';
-          p.demolitionScore = 0;
-          p.tint = PALETTES.patrimonio[0];
-        }
-      }
-      p.fotRatio = Math.min(1, p.floors / maxFloors);
-      if (p.category !== 'patrimonio') {
-        const hPts = p.floors <= 3 ? 45 : (p.floors <= 5 ? 32 : (p.floors <= 7 ? 14 : 2));
-        const fotPts = Math.round((1 - p.fotRatio) * 20);
-        const midPts = p.isMidBlock ? 25 : 4;
-        const sizePts = p.landM2 < 450 ? 10 : 5;
-        p.demolitionScore = Math.min(98, Math.max(4, hPts + fotPts + midPts + sizePts));
-        if (p.demolitionScore >= 65 && p.floors <= 5 && p.isMidBlock) {
-          p.category = 'candidato';
-        }
-      } else if (!p.aphLevel) {
-        p.aphLevel = 'Cautelar';
-      }
-    }
+    const parcels = (json.buildings || []).map((b) => {
+      const xs = b.pts.map(pt => pt[0]);
+      const zs = b.pts.map(pt => pt[1]);
+      const w = Math.max(6, Math.max(...xs) - Math.min(...xs));
+      const d = Math.max(6, Math.max(...zs) - Math.min(...zs));
+      const pal = PALETTES[b.category] || PALETTES.consolidado;
+      const basePriceM2 = b.category === 'patrimonio' ? 2450 : b.category === 'candidato' ? 1450 : b.category === 'oficina_vacia' ? 1680 : 2150;
+      return {
+        id: b.id,
+        smp: b.smp,
+        blockId: b.blockId,
+        col: b.col,
+        row: b.row,
+        side: b.side,
+        isMidBlock: b.isMidBlock,
+        x: b.cx,
+        z: b.cz,
+        w,
+        d,
+        pts: b.pts,
+        floors: b.floors,
+        h: b.h,
+        category: b.category,
+        aphLevel: b.aphLevel,
+        name: b.name,
+        fotRatio: b.fotRatio,
+        demolitionScore: b.demolitionScore,
+        basePriceM2,
+        demolished: false,
+        builtM2: b.builtM2,
+        landM2: b.areaM2,
+        yearBuilt: b.category === 'patrimonio' ? 1920 : b.floors <= 4 ? 1952 : 1976,
+        streetName: b.streetName,
+        tint: pal[Math.floor(rng() * pal.length)],
+      };
+    });
 
     const trees = (json.trees || []).map(t => ({
       ...t,
       col: getTreeSpeciesColor(t.species),
     }));
-    return { blocks: base.blocks, parcels: base.parcels, trees, meta: json.meta };
+    return { blocks, parcels, trees, streetLines: json.streetLines, meta: json.meta };
   }
 
   function switchDataMode(mode) {
@@ -302,24 +312,27 @@
       state.blocks = realCity.blocks;
       state.parcels = realCity.parcels;
       state.realTrees = realCity.trees;
+      state.realStreetLines = realCity.streetLines;
       state.realMeta = realCity.meta;
+      state.selectedBlockId = state.blocks[Math.floor(state.blocks.length / 2)]?.id || state.blocks[0]?.id;
     } else {
       state.blocks = parametricCity.blocks;
       state.parcels = parametricCity.parcels;
       state.realTrees = [];
+      state.realStreetLines = null;
+      state.selectedBlockId = 'M-2-5';
     }
-    state.selectedBlockId = 'M-2-5';
     state.selectedParcelId = null;
     applyStage(state.stagePreset);
     runSimulation();
     renderUI();
   }
 
-  // Load real Microcentro dataset (OSM + GCBA APH & Arbolado) automatically
-  fetch('./public/data/microcentro-real.json')
+  // Load 100% real GCBA Cadastral Parcels + Manzanas + APH + Arbolado automatically
+  fetch('./public/data/microcentro-gcba.json')
     .then(r => (r.ok ? r.json() : null))
     .then(json => {
-      if (!json || !json.parcelEnrichments) return;
+      if (!json || !json.buildings) return;
       realCity = buildRealCity(json);
       switchDataMode('real');
     })
@@ -811,108 +824,127 @@
     const sunDir = { x: Math.cos(ang), y: Math.sin(ang) * 0.85 + 0.2, z: -Math.sin(ang) * 0.55 };
     const shadowScale = state.nightMode ? 0 : Math.min(1.6, 0.35 / Math.max(0.22, sunDir.y));
 
-    // Draw base city asphalt plane (always dense orthogonal 50-block grid)
+    // Draw base city asphalt plane
     const isReal = state.dataMode === 'real';
-    const halfW = (GRID_COLS * CELL_PITCH) / 2 + 25;
-    const halfD = (GRID_ROWS * CELL_PITCH) / 2 + 25;
+    const halfW = isReal ? 660 : (GRID_COLS * CELL_PITCH) / 2 + 25;
+    const halfD = isReal ? 460 : (GRID_ROWS * CELL_PITCH) / 2 + 25;
     const gp = [
       project(-halfW, 0, -halfD, basis),
       project(halfW, 0, -halfD, basis),
       project(halfW, 0, halfD, basis),
       project(-halfW, 0, halfD, basis),
     ];
-    drawPoly(gp, state.nightMode ? '#1e2229' : '#50545b', null);
+    drawPoly(gp, state.nightMode ? '#1e2229' : '#4a4e54', null);
 
-    // Draw blocks (sidewalks, pedestrian streets, pulmones)
-    for (const b of state.blocks) {
-      const isOpen = sim.openBlockIds.has(b.id);
-      const openSides = sim.blockOpenSides.get(b.id);
-      const isSel = b.id === state.selectedBlockId;
-
-      if (!state.beforeCompare && b.pedestrianStreets) {
-        const ps = [
-          project(b.cx - 57, 0.05, b.cz - 57, basis),
-          project(b.cx + 57, 0.05, b.cz - 57, basis),
-          project(b.cx + 57, 0.05, b.cz + 57, basis),
-          project(b.cx - 57, 0.05, b.cz + 57, basis),
-        ];
-        drawPoly(ps, state.nightMode ? '#4a4035' : '#ccb89c', null);
+    // Draw blocks (real GCBA cadastral manzana polygons OR parametric 45-block grid)
+    if (isReal) {
+      for (const b of state.blocks) {
+        if (!b.pts) continue;
+        const isSel = b.id === state.selectedBlockId;
+        const bPts = b.pts.map(pt => project(pt[0], 0.08, pt[1], basis));
+        drawPoly(bPts, state.nightMode ? '#2b3038' : '#c9c3b8', isSel ? '#f0b24a' : (state.nightMode ? '#1a1e24' : '#9c968b'));
       }
+      // Draw lush green permeable garden pads directly on every demolished real GCBA parcel footprint
+      if (!state.beforeCompare) {
+        for (const p of state.parcels) {
+          if (!p.demolished || !p.pts) continue;
+          const gPts = p.pts.map(pt => project(pt[0], 0.18, pt[1], basis));
+          drawPoly(gPts, state.nightMode ? '#214d31' : '#589950', state.nightMode ? '#2f6e45' : '#3d7838');
+        }
+      }
+    } else {
+      for (const b of state.blocks) {
+        const isOpen = sim.openBlockIds.has(b.id);
+        const openSides = sim.blockOpenSides.get(b.id);
+        const isSel = b.id === state.selectedBlockId;
 
-      const sw = [
-        project(b.cx - 50, 0.1, b.cz - 50, basis),
-        project(b.cx + 50, 0.1, b.cz - 50, basis),
-        project(b.cx + 50, 0.1, b.cz + 50, basis),
-        project(b.cx - 50, 0.1, b.cz + 50, basis),
-      ];
-      drawPoly(sw, state.nightMode ? '#2f343b' : '#c7c1b6', isSel ? '#f0b24a' : null);
-
-      const core = [
-        project(b.cx - 22, 0.2, b.cz - 22, basis),
-        project(b.cx + 22, 0.2, b.cz - 22, basis),
-        project(b.cx + 22, 0.2, b.cz + 22, basis),
-        project(b.cx - 22, 0.2, b.cz + 22, basis),
-      ];
-      if (!isOpen) {
-        drawPoly(core, state.nightMode ? '#21252b' : '#7a7771', null);
-      } else {
-        drawPoly(core, state.nightMode ? '#224730' : '#5c9152', null);
-        const pathCol = state.nightMode ? '#5e5548' : '#dcd0bc';
-        const drawStrip = (x0, z0, x1, z1) => drawPoly([
-          project(b.cx + x0, 0.25, b.cz + z0, basis),
-          project(b.cx + x1, 0.25, b.cz + z0, basis),
-          project(b.cx + x1, 0.25, b.cz + z1, basis),
-          project(b.cx + x0, 0.25, b.cz + z1, basis),
-        ], pathCol, null);
-
-        drawStrip(-9, -9, 9, 9);
-        if (openSides.has('N')) drawStrip(-5, -56, 5, 0);
-        if (openSides.has('S')) drawStrip(-5, 0, 5, 56);
-        if (openSides.has('E')) drawStrip(0, -5, 56, 5);
-        if (openSides.has('W')) drawStrip(-56, -5, 0, 5);
-
-        if (b.kit === 'estudio') {
-          drawPoly([
-            project(b.cx - 10, 0.3, b.cz - 4, basis),
-            project(b.cx + 10, 0.3, b.cz - 4, basis),
-            project(b.cx + 10, 0.3, b.cz + 4, basis),
-            project(b.cx - 10, 0.3, b.cz + 4, basis),
-          ], state.nightMode ? '#22536b' : '#58a3ba', null);
-        } else if (b.kit === 'gastronomico') {
-          drawPoly([
-            project(b.cx - 12, 0.3, b.cz - 10, basis),
-            project(b.cx + 2, 0.3, b.cz - 10, basis),
-            project(b.cx + 2, 0.3, b.cz + 2, basis),
-            project(b.cx - 12, 0.3, b.cz + 2, basis),
-          ], '#9c663d', null);
+        if (!state.beforeCompare && b.pedestrianStreets) {
+          const ps = [
+            project(b.cx - 57, 0.05, b.cz - 57, basis),
+            project(b.cx + 57, 0.05, b.cz - 57, basis),
+            project(b.cx + 57, 0.05, b.cz + 57, basis),
+            project(b.cx - 57, 0.05, b.cz + 57, basis),
+          ];
+          drawPoly(ps, state.nightMode ? '#4a4035' : '#ccb89c', null);
         }
 
-        if (state.nightMode) {
-          const cPt = project(b.cx, 2, b.cz, basis);
-          if (cPt) {
-            const rad = Math.max(8, Math.min(48, (26 * basis.fov) / cPt.d));
-            const rg = ctx.createRadialGradient(cPt.x, cPt.y, 1, cPt.x, cPt.y, rad);
-            rg.addColorStop(0, 'rgba(255, 200, 105, 0.65)');
-            rg.addColorStop(1, 'rgba(255, 175, 70, 0)');
-            ctx.fillStyle = rg;
-            ctx.beginPath(); ctx.arc(cPt.x, cPt.y, rad, 0, Math.PI * 2); ctx.fill();
+        const sw = [
+          project(b.cx - 50, 0.1, b.cz - 50, basis),
+          project(b.cx + 50, 0.1, b.cz - 50, basis),
+          project(b.cx + 50, 0.1, b.cz + 50, basis),
+          project(b.cx - 50, 0.1, b.cz + 50, basis),
+        ];
+        drawPoly(sw, state.nightMode ? '#2f343b' : '#c7c1b6', isSel ? '#f0b24a' : null);
+
+        const core = [
+          project(b.cx - 22, 0.2, b.cz - 22, basis),
+          project(b.cx + 22, 0.2, b.cz - 22, basis),
+          project(b.cx + 22, 0.2, b.cz + 22, basis),
+          project(b.cx - 22, 0.2, b.cz + 22, basis),
+        ];
+        if (!isOpen) {
+          drawPoly(core, state.nightMode ? '#21252b' : '#7a7771', null);
+        } else {
+          drawPoly(core, state.nightMode ? '#224730' : '#5c9152', null);
+          const pathCol = state.nightMode ? '#5e5548' : '#dcd0bc';
+          const drawStrip = (x0, z0, x1, z1) => drawPoly([
+            project(b.cx + x0, 0.25, b.cz + z0, basis),
+            project(b.cx + x1, 0.25, b.cz + z0, basis),
+            project(b.cx + x1, 0.25, b.cz + z1, basis),
+            project(b.cx + x0, 0.25, b.cz + z1, basis),
+          ], pathCol, null);
+
+          drawStrip(-9, -9, 9, 9);
+          if (openSides.has('N')) drawStrip(-5, -56, 5, 0);
+          if (openSides.has('S')) drawStrip(-5, 0, 5, 56);
+          if (openSides.has('E')) drawStrip(0, -5, 56, 5);
+          if (openSides.has('W')) drawStrip(-56, -5, 0, 5);
+
+          if (b.kit === 'estudio') {
+            drawPoly([
+              project(b.cx - 10, 0.3, b.cz - 4, basis),
+              project(b.cx + 10, 0.3, b.cz - 4, basis),
+              project(b.cx + 10, 0.3, b.cz + 4, basis),
+              project(b.cx - 10, 0.3, b.cz + 4, basis),
+            ], state.nightMode ? '#22536b' : '#58a3ba', null);
+          } else if (b.kit === 'gastronomico') {
+            drawPoly([
+              project(b.cx - 12, 0.3, b.cz - 10, basis),
+              project(b.cx + 2, 0.3, b.cz - 10, basis),
+              project(b.cx + 2, 0.3, b.cz + 2, basis),
+              project(b.cx - 12, 0.3, b.cz + 2, basis),
+            ], '#9c663d', null);
+          }
+
+          if (state.nightMode) {
+            const cPt = project(b.cx, 2, b.cz, basis);
+            if (cPt) {
+              const rad = Math.max(8, Math.min(48, (26 * basis.fov) / cPt.d));
+              const rg = ctx.createRadialGradient(cPt.x, cPt.y, 1, cPt.x, cPt.y, rad);
+              rg.addColorStop(0, 'rgba(255, 200, 105, 0.65)');
+              rg.addColorStop(1, 'rgba(255, 175, 70, 0)');
+              ctx.fillStyle = rg;
+              ctx.beginPath(); ctx.arc(cPt.x, cPt.y, rad, 0, Math.PI * 2); ctx.fill();
+            }
           }
         }
       }
     }
 
-    // Real Diagonal Norte (Av. Pres. Roque Sáenz Peña) cutting SE from Obelisco (9 de Julio & Corrientes)
+    // Real Diagonal Norte & Obelisco coordinates
     const totalW_dn = GRID_COLS * BLOCK_SIZE + (GRID_COLS - 1) * STREET_WIDTH;
     const totalD_dn = GRID_ROWS * BLOCK_SIZE + (GRID_ROWS - 1) * STREET_WIDTH;
-    const obX = -totalW_dn / 2 - STREET_WIDTH / 2;
-    const obZ = -totalD_dn / 2 + 4 * CELL_PITCH - STREET_WIDTH / 2;
-    const dnDx = 195, dnDz = 160, dnW = 11;
-    drawPoly([
-      project(obX - dnW, 0.14, obZ + dnW, basis),
-      project(obX + dnW, 0.14, obZ - dnW, basis),
-      project(obX + dnDx + dnW, 0.14, obZ + dnDz - dnW, basis),
-      project(obX + dnDx - dnW, 0.14, obZ + dnDz + dnW, basis),
-    ], state.nightMode ? '#262b34' : '#5e636b', null);
+    const obX = isReal && state.realStreetLines?.obelisco ? state.realStreetLines.obelisco[0] : (-totalW_dn / 2 - STREET_WIDTH / 2 - 8);
+    const obZ = isReal && state.realStreetLines?.obelisco ? state.realStreetLines.obelisco[1] : (-totalD_dn / 2 + 4 * CELL_PITCH - STREET_WIDTH / 2);
+    if (!isReal) {
+      const dnDx = 195, dnDz = 160, dnW = 11;
+      drawPoly([
+        project(obX - dnW, 0.14, obZ + dnW, basis),
+        project(obX + dnW, 0.14, obZ - dnW, basis),
+        project(obX + dnDx + dnW, 0.14, obZ + dnDz - dnW, basis),
+        project(obX + dnDx - dnW, 0.14, obZ + dnDz + dnW, basis),
+      ], state.nightMode ? '#262b34' : '#5e636b', null);
+    }
 
     // Collect renderable 3D items (buildings + interior basamentos + Obelisco + trees) sorted back-to-front
     const demolishedSet = new Set(
@@ -921,25 +953,34 @@
 
     const drawList = [];
     for (const p of state.parcels) {
-      if (!state.beforeCompare && p.demolished) continue;
+      if (!state.beforeCompare && p.demolished) {
+        // Plant native trees directly on demolished real GCBA footprints!
+        if (isReal) {
+          const distSq = (p.x - basis.cx) ** 2 + (6 - basis.cy) ** 2 + (p.z - basis.cz) ** 2;
+          drawList.push({ type: 't', x: p.x, z: p.z, col: (p.row + p.col) % 2 === 0 ? '#8d68c4' : '#d67da0', h: 7.5, monumental: false, distSq });
+        }
+        continue;
+      }
       const distSq = (p.x - basis.cx) ** 2 + (p.h / 2 - basis.cy) ** 2 + (p.z - basis.cz) ** 2;
       drawList.push({ type: 'b', p, distSq });
     }
-    // Interior-block colmatación (low 1-3 floor galpones/cocheras/basamentos occupying closed pulmones)
-    for (const b of state.blocks) {
-      const isOpen = !state.beforeCompare && sim.openBlockIds.has(b.id);
-      if (isOpen || !b.basamentos) continue;
-      for (const bm of b.basamentos) {
-        const distSq = (bm.x - basis.cx) ** 2 + (bm.h / 2 - basis.cy) ** 2 + (bm.z - basis.cz) ** 2;
-        drawList.push({ type: 'bm', bm, distSq });
+    // Interior-block colmatación in parametric mode
+    if (!isReal) {
+      for (const b of state.blocks) {
+        const isOpen = !state.beforeCompare && sim.openBlockIds.has(b.id);
+        if (isOpen || !b.basamentos) continue;
+        for (const bm of b.basamentos) {
+          const distSq = (bm.x - basis.cx) ** 2 + (bm.h / 2 - basis.cy) ** 2 + (bm.z - basis.cz) ** 2;
+          drawList.push({ type: 'bm', bm, distSq });
+        }
       }
     }
     // Iconic Obelisco landmark at Av. 9 de Julio & Av. Corrientes
     drawList.push({
       type: 'obelisco',
-      x: obX - 8,
+      x: obX,
       z: obZ,
-      distSq: (obX - 8 - basis.cx) ** 2 + (33 - basis.cy) ** 2 + (obZ - basis.cz) ** 2,
+      distSq: (obX - basis.cx) ** 2 + (33 - basis.cy) ** 2 + (obZ - basis.cz) ** 2,
     });
     if (isReal && state.showRealTrees) {
       for (const t of state.realTrees) {
@@ -971,8 +1012,8 @@
     }
     drawList.sort((a, b) => b.distSq - a.distSq);
 
-    // Draw shadows first on ground
-    if (!state.nightMode) {
+    // Draw shadows first on ground (parametric mode)
+    if (!state.nightMode && !isReal) {
       ctx.fillStyle = 'rgba(20, 26, 36, 0.14)';
       for (const item of drawList) {
         if (item.type !== 'b') continue;
@@ -1045,7 +1086,9 @@
         medianeraColor,
         medianeraSide,
       };
-      const poly = drawPrism(p.x, p.z, p.w - 0.8, p.d - 0.8, 0.2, p.h, baseHex, basis, sunDir, bOpts);
+      const poly = (isReal && p.pts)
+        ? drawPolygonBuilding(p, baseHex, basis, sunDir, bOpts)
+        : drawPrism(p.x, p.z, p.w - 0.8, p.d - 0.8, 0.2, p.h, baseHex, basis, sunDir, bOpts);
 
       if (poly) {
         let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -1084,22 +1127,37 @@
         ctx.fillText(label, pt.x, pt.y);
       };
 
-      // North-South streets (Av. 9 de Julio -> Av. L. N. Alem)
-      for (let i = 0; i <= GRID_COLS; i++) {
-        const sx = startX + i * CELL_PITCH - STREET_WIDTH / 2;
-        drawStreetBadge(NS_STREETS[i], sx, totalD / 2 + 16);
+      if (isReal && state.realStreetLines) {
+        for (const s of state.realStreetLines.ns) {
+          drawStreetBadge(s.name, s.x, 405);
+        }
+        for (const s of state.realStreetLines.ew) {
+          drawStreetBadge(s.name, -575, s.z);
+        }
+        drawStreetBadge('Obelisco', obX, obZ - 18);
+        drawStreetBadge('Diagonal Norte', obX + 110, obZ + 90);
+        if (state.realStreetLines.galerias) {
+          drawStreetBadge('Galerías Pacífico (APH)', state.realStreetLines.galerias[0], state.realStreetLines.galerias[1]);
+        }
+        drawStreetBadge('→ Catalinas / CCK / Luna Park', 575, 0);
+      } else {
+        // North-South streets (Av. 9 de Julio -> Av. L. N. Alem)
+        for (let i = 0; i <= GRID_COLS; i++) {
+          const sx = startX + i * CELL_PITCH - STREET_WIDTH / 2;
+          drawStreetBadge(NS_STREETS[i], sx, totalD / 2 + 16);
+        }
+        // East-West streets (Av. Córdoba -> Sarmiento)
+        for (let j = 0; j <= GRID_ROWS; j++) {
+          const sz = startZ + j * CELL_PITCH - STREET_WIDTH / 2;
+          drawStreetBadge(EW_STREETS[j], -totalW / 2 - 26, sz);
+        }
+        // Recognizable Buenos Aires landmarks & boundary cues
+        drawStreetBadge('Obelisco', obX - 8, obZ - 16);
+        drawStreetBadge('Diagonal Norte', obX + 95, obZ + 82);
+        const galBlock = state.blocks.find(b => b.isGalerias);
+        if (galBlock) drawStreetBadge('Galerías Pacífico (APH)', galBlock.cx, galBlock.cz);
+        drawStreetBadge('→ Catalinas / CCK / Luna Park', totalW / 2 + 60, 0);
       }
-      // East-West streets (Av. Córdoba -> Sarmiento)
-      for (let j = 0; j <= GRID_ROWS; j++) {
-        const sz = startZ + j * CELL_PITCH - STREET_WIDTH / 2;
-        drawStreetBadge(EW_STREETS[j], -totalW / 2 - 26, sz);
-      }
-      // Recognizable Buenos Aires landmarks & boundary cues
-      drawStreetBadge('Obelisco', obX - 8, obZ - 16);
-      drawStreetBadge('Diagonal Norte', obX + 95, obZ + 82);
-      const galBlock = state.blocks.find(b => b.isGalerias);
-      if (galBlock) drawStreetBadge('Galerías Pacífico (APH)', galBlock.cx, galBlock.cz);
-      drawStreetBadge('→ Catalinas / CCK / Luna Park', totalW / 2 + 60, 0);
     }
 
     requestAnimationFrame(renderFrame);
@@ -1581,7 +1639,7 @@
     const dsBtn = document.getElementById('btn-data-source');
     if (dsBtn) {
       const isR = state.dataMode === 'real';
-      dsBtn.textContent = isR ? 'Datos Reales (GCBA/OSM)' : 'Grilla 50M (Paramétrica)';
+      dsBtn.textContent = isR ? 'Parcelario Real GCBA (1.005)' : 'Grilla 45M (Esquemática)';
       dsBtn.className = `px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition whitespace-nowrap ${
         isR ? 'border-emerald-600/40 bg-emerald-600/15 text-emerald-700' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'
       }`;
