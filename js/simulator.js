@@ -358,7 +358,7 @@
   }
 
   // Load 100% real GCBA Cadastral Parcels + Manzanas + APH + Arbolado automatically
-  fetch('./public/data/microcentro-gcba.json')
+  fetch('./public/data/microcentro-gcba.json?v=20261202c')
     .then(r => (r.ok ? r.json() : null))
     .then(json => {
       if (!json || !json.buildings) return;
