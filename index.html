@@ -66,6 +66,9 @@
         <button id="btn-mode-sv" class="px-2.5 py-1 rounded-md font-medium transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
           Street View (10)
         </button>
+        <button id="btn-mode-casos" class="px-2.5 py-1 rounded-md font-medium transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          Casos Reales (15)
+        </button>
       </div>
 
       <!-- 3D Simulator Contextual Controls -->
@@ -344,6 +347,94 @@
   </section>
 
   <!-- ======================================================================= -->
+  <!-- VIEW 3: CASOS REALES (HOY) — 15 RELEVAMIENTOS EN GOOGLE STREET VIEW     -->
+  <!-- ======================================================================= -->
+  <section id="casos-view" class="hidden flex-1 min-h-0 overflow-y-auto bg-[var(--background)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+      <!-- Header & Filters -->
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 font-mono text-[10.5px] font-bold uppercase mb-1">Relevamiento real · Microcentro hoy</span>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">15 Casos Reales Listos para Cirugía Urbana</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Baldíos, locales cerrados, piezas bajas de 1–2 pisos y galerías obsoletas relevadas en Google Street View que permiten abrir pulmones sin tocar patrimonio.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-caso-filter="all" class="caso-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-700 text-white shadow">Todos (15)</button>
+          <button data-caso-filter="vacio" class="caso-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">Baldíos / Cerrados</button>
+          <button data-caso-filter="bajo" class="caso-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">Bajos 1–2 pisos</button>
+          <button data-caso-filter="portal" class="caso-filter-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">Portales / Galerías</button>
+        </div>
+      </div>
+
+      <!-- Featured Inspector with Before (Today) / After (Biocentro) Comparison -->
+      <div id="casos-stage-wrap" class="grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden bg-[var(--card)] border border-[var(--border)] shadow-lg">
+        <!-- Photo & Comparison Stage -->
+        <div class="lg:col-span-7 relative aspect-[3/2] bg-neutral-950 select-none overflow-hidden">
+          <img id="caso-img-today" src="./public/casos/caso-01.jpg" alt="Estado actual Google Street View" class="absolute inset-0 w-full h-full object-cover">
+          <div id="caso-after-wrap" class="absolute inset-0 pointer-events-none" style="clip-path: inset(0 0 0 100%);">
+            <img id="caso-img-after" src="./public/renders/02-umbral-calle-florida.jpg" alt="Propuesta Biocentro" class="absolute inset-0 w-full h-full object-cover">
+          </div>
+          <div id="caso-divider" class="hidden absolute top-0 bottom-0 w-0.5 bg-white shadow-lg pointer-events-none z-10" style="left: 100%;">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-neutral-900 font-bold flex items-center justify-center shadow-lg text-xs">↔</div>
+          </div>
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-neutral-950/80 text-white text-[11px] font-semibold pointer-events-none">Hoy · Google Street View</span>
+          <span id="caso-lbl-after" class="hidden absolute top-3 right-3 px-2.5 py-1 rounded-full bg-emerald-700/90 text-white text-[11px] font-semibold pointer-events-none">Propuesta Biocentro</span>
+          <!-- Bottom slider bar -->
+          <div class="absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 bg-neutral-950/80 backdrop-blur-md border border-white/15 rounded-xl px-3 py-1.5 text-white text-[11px]">
+            <div class="flex items-center gap-1">
+              <button id="caso-btn-today" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 font-semibold">Hoy</button>
+              <button id="caso-btn-split" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 font-semibold">50/50</button>
+              <button id="caso-btn-after" class="px-2 py-0.5 rounded bg-emerald-600/80 hover:bg-emerald-600 font-semibold">Biocentro</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="opacity-80">Deslizar Antes / Después</span>
+              <input id="caso-compare-slider" type="range" min="0" max="100" value="0" class="w-28 accent-emerald-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Architectural Dossier -->
+        <div class="lg:col-span-5 p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="caso-det-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 font-mono text-[11px] font-bold">C01 · Bajo 1–2 pisos</span>
+              <div class="flex items-center gap-1">
+                <button id="caso-prev" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:border-[var(--foreground)]">←</button>
+                <button id="caso-next" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:border-[var(--foreground)]">→</button>
+              </div>
+            </div>
+            <div>
+              <h3 id="caso-det-title" class="text-lg font-bold leading-snug"></h3>
+              <p id="caso-det-addr" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+            </div>
+
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] border-l-4 border-l-amber-500 p-3 text-xs leading-relaxed">
+              <div class="font-bold text-amber-700 mb-0.5">Qué hay hoy</div>
+              <p id="caso-det-today" class="text-[var(--foreground)]/85"></p>
+            </div>
+
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] border-l-4 border-l-emerald-600 p-3 text-xs leading-relaxed">
+              <div class="font-bold text-emerald-700 mb-0.5">Intervención Oxígeno</div>
+              <p id="caso-det-prop" class="text-[var(--foreground)]/85"></p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
+            <a id="caso-det-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">
+              Abrir en Google Street View ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 15-Card Grid -->
+      <div id="casos-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pb-4"></div>
+
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
   <!-- MODAL: ESTUDIO DE RENDERS ARQUITECTÓNICOS                               -->
   <!-- ======================================================================= -->
   <div id="render-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -397,16 +488,20 @@
   <script src="./js/arch-renderer.js"></script>
   <script src="./js/simulator.js"></script>
   <script src="./js/streetview.js"></script>
+  <script src="./js/casos.js"></script>
   <script>
     (() => {
       const btnIntro = document.getElementById('btn-mode-intro');
       const btnSim = document.getElementById('btn-mode-sim');
       const btnSv = document.getElementById('btn-mode-sv');
+      const btnCasos = document.getElementById('btn-mode-casos');
       const simToolbar = document.getElementById('sim-toolbar');
       const introView = document.getElementById('intro-view');
       const simView = document.getElementById('sim-view');
       const svView = document.getElementById('streetview-view');
+      const casosView = document.getElementById('casos-view');
       let svInitialized = false;
+      let casosInitialized = false;
 
       // 3-Page Intro Presentation (short highlighted paragraphs for effortless reading)
       const INTRO_PAGES = [
@@ -524,17 +619,20 @@
         const isIntro = mode === 'intro';
         const isSim = mode === 'sim';
         const isSv = mode === 'streetview';
+        const isCasos = mode === 'casos';
 
         introView.classList.toggle('hidden', !isIntro);
         simView.classList.toggle('hidden', !isSim);
         simToolbar.classList.toggle('hidden', !isSim);
         svView.classList.toggle('hidden', !isSv);
+        casosView.classList.toggle('hidden', !isCasos);
 
         const activeCls = 'px-2.5 py-1 rounded-md font-semibold transition bg-emerald-700 text-white shadow';
         const idleCls = 'px-2.5 py-1 rounded-md font-medium transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
         btnIntro.className = isIntro ? activeCls : idleCls;
         btnSim.className = isSim ? activeCls : idleCls;
         btnSv.className = isSv ? activeCls : idleCls;
+        btnCasos.className = isCasos ? activeCls : idleCls;
 
         if (!isSim) {
           window.OxigenoSim?.exitPitch();
@@ -551,11 +649,17 @@
             window.OxigenoStreetView?.open();
           }
         }
+
+        if (isCasos && !casosInitialized) {
+          window.OxigenoCasos?.init();
+          casosInitialized = true;
+        }
       }
 
       btnIntro.addEventListener('click', () => setMode('intro'));
       btnSim.addEventListener('click', () => setMode('sim'));
       btnSv.addEventListener('click', () => setMode('streetview'));
+      btnCasos.addEventListener('click', () => setMode('casos'));
 
       window.OxigenoApp = { setMode };
       renderIntroPage(0);
