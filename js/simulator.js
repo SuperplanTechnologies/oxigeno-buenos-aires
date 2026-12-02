@@ -854,17 +854,17 @@
         document.getElementById('tt-street').textContent = hit.streetName;
         const catEl = document.getElementById('tt-cat');
         const catMap = {
-          candidato: ['Candidato Demolición', 'bg-orange-600/15 text-orange-700 dark:text-orange-400'],
-          patrimonio: ['Patrimonio APH', 'bg-sky-600/15 text-sky-700 dark:text-sky-400'],
-          oficina_vacia: ['Oficina Vacía', 'bg-amber-600/15 text-amber-700 dark:text-amber-400'],
-          oficina_activa: ['Oficina Activa', 'bg-neutral-500/15 text-[var(--muted-foreground)]'],
-          consolidado: ['Consolidado', 'bg-neutral-500/15 text-[var(--muted-foreground)]'],
+          candidato: ['Candidato Demolición', 'bg-orange-500/25 text-orange-200 border border-orange-400/30'],
+          patrimonio: ['Patrimonio APH', 'bg-sky-500/25 text-sky-200 border border-sky-400/30'],
+          oficina_vacia: ['Oficina Vacía', 'bg-amber-500/25 text-amber-200 border border-amber-400/30'],
+          oficina_activa: ['Oficina Activa', 'bg-white/15 text-white'],
+          consolidado: ['Consolidado', 'bg-white/15 text-white'],
         };
         catEl.textContent = catMap[hit.category][0];
         catEl.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${catMap[hit.category][1]}`;
         document.getElementById('tt-meta').innerHTML = `
-          <div>${hit.floors} pisos · Año ${hit.yearBuilt} · Score: <strong>${hit.demolitionScore}/100</strong></div>
-          <div>Valor: <strong>USD ${(st?.valueAfterM2 ?? 0).toLocaleString('es-AR')}/m²</strong> ${st?.upliftPercent > 0 ? `<span class="text-emerald-600 font-semibold">+${st.upliftPercent}%</span>` : ''}</div>
+          <div>${hit.floors} pisos · Año ${hit.yearBuilt} · Score: <strong class="text-white">${hit.demolitionScore}/100</strong></div>
+          <div>Valor: <strong class="text-white">USD ${(st?.valueAfterM2 ?? 0).toLocaleString('es-AR')}/m²</strong> ${st?.upliftPercent > 0 ? `<span class="text-emerald-400 font-semibold">+${st.upliftPercent}%</span>` : ''}</div>
         `;
         document.getElementById('tt-hint').textContent =
           state.toolMode === 'demolish'
