@@ -54,8 +54,9 @@
       narrative:
         'Sobre la tradicional calle Florida, la remoción selectiva de una pieza baja y obsoleta abre un umbral sereno entre edificios patrimoniales protegidos. En diez pasos el tránsito comercial cede lugar a piedra permeable, sombra y frescor.',
       branches: [
-        { to: 'S03', label: 'Patio Gastronómico Porteño', dir: '↗', dist: '48 m', pos: { x: 68, y: 72 }, note: 'Corazón de manzana gastronómico' },
-        { to: 'S04', label: 'Cruce Calle Lavalle 0°', dir: '↖', dist: '60 m', pos: { x: 30, y: 72 }, note: 'Continuidad lineal de la Red Paralela' },
+        { to: 'S03', label: 'Patio Gastronómico Porteño', dir: '↗', dist: '48 m', pos: { x: 74, y: 72 }, note: 'Corazón de manzana gastronómico' },
+        { to: 'S13', label: 'Puertita → Plaza Viamonte–Florida', dir: '↑', dist: '40 m', pos: { x: 50, y: 66 }, note: '★ Plaza interna GCBA descubierta (0 APH)' },
+        { to: 'S04', label: 'Cruce Calle Lavalle 0°', dir: '↖', dist: '60 m', pos: { x: 26, y: 72 }, note: 'Continuidad lineal de la Red Paralela' },
         { to: 'S01', label: 'Volver a Mañana Café/Flores', dir: '↙', dist: '45 m', pos: { x: 14, y: 86 }, note: 'Inicio del recorrido matutino', isBack: true },
       ],
     },
@@ -238,8 +239,101 @@
       narrative:
         'A las diez de la noche el Biocentro respira: guirnaldas cálidas entre jacarandás, librerías y bistrós abiertos, y cientos de ventanas residenciales iluminadas sobre el pulmón generan seguridad natural ("ojos en la calle").',
       branches: [
-        { to: 'S01', label: 'Reiniciar el día · Mañana Café/Flores', dir: '↺', dist: '08:30 hs', pos: { x: 32, y: 74 }, note: 'Volver al amanecer del recorrido' },
-        { to: 'S03', label: 'Ver Patio Gastronómico de día', dir: '↗', dist: '42 m', pos: { x: 70, y: 74 }, note: 'Contraste diurno del corazón de manzana' },
+        { to: 'S11', label: 'Plaza Interna Tucumán–Suipacha', dir: '↑', dist: '38 m', pos: { x: 50, y: 66 }, note: '★ 2 baldíos reales → bosque de bolsillo (0 m² demolidos)' },
+        { to: 'S01', label: 'Reiniciar el día · Mañana Café/Flores', dir: '↺', dist: '08:30 hs', pos: { x: 28, y: 76 }, note: 'Volver al amanecer del recorrido' },
+        { to: 'S12', label: 'Pasaje y Plaza Esmeralda–Maipú', dir: '↗', dist: '55 m', pos: { x: 74, y: 76 }, note: '★ Cruce recto 0° real entre torres' },
+      ],
+    },
+    {
+      id: 'S11',
+      num: 11,
+      title: '11 · Plaza Interna Tucumán ↰ Suipacha',
+      subtitle: '★ Hallazgo GCBA: 2 baldíos contiguos reales (0 m² demolidos) transformados en bosque de bolsillo',
+      location: 'Tucumán y Suipacha · Manzana GCBA 001-006',
+      blockId: '001-006',
+      kit: 'plaza_nativa',
+      sceneType: 'plaza_nativa',
+      photo: './public/renders/11-plaza-tucuman-suipacha.jpg',
+      defaultAtmo: 'atardecer',
+      tag: '★ Plaza Interna',
+      mapPos: [18, 86],
+      metrics: { deltaT: '-3.4 °C', permeable: '84%', plusvalia: '+32%', horario: '24 hs' },
+      flora: 'Lapacho rosado · Jacarandá · Jardín de lluvia · Medianeras verdes',
+      narrative:
+        'Detectada algorítmicamente sobre el tejido real del GCBA: dos baldíos existentes pegados en la manzana de Tucumán y Suipacha permiten abrir una plaza interna arbolada de costo de demolición casi nulo, cubriendo con verde las medianeras expuestas.',
+      branches: [
+        { to: 'S12', label: 'Pasaje y Plaza Esmeralda ↔ Maipú', dir: '↗', dist: '90 m', pos: { x: 70, y: 72 }, note: '★ Cruce recto 0° entre torres' },
+        { to: 'S13', label: 'Puertita → Plaza Viamonte–Florida', dir: '↖', dist: '110 m', pos: { x: 30, y: 72 }, note: '★ Acceso íntimo a gran plaza soleada' },
+        { to: 'S06', label: 'Ir al Claustro de Estudio', dir: '↙', dist: '65 m', pos: { x: 14, y: 86 }, note: 'Conectar con Viamonte y Esmeralda', isBack: true },
+      ],
+    },
+    {
+      id: 'S12',
+      num: 12,
+      title: '12 · Pasaje y Plaza Esmeralda ↔ Maipú',
+      subtitle: '★ Hallazgo GCBA: cruce recto a 0° en solo 2 parcelas bajas (≤3 pisos, 0 APH) expandido a plaza',
+      location: 'Esmeralda entre Tucumán y Lavalle ↔ Maipú · Manzana 001-015',
+      blockId: '001-015',
+      kit: 'gastronomico',
+      sceneType: 'gastronomico',
+      photo: './public/renders/12-pasaje-esmeralda-maipu.jpg',
+      defaultAtmo: 'atardecer',
+      tag: '★ Pasaje 0° + Plaza',
+      mapPos: [40, 88],
+      metrics: { deltaT: '-3.1 °C', permeable: '72%', plusvalia: '+34%', horario: '08–00 hs' },
+      flora: 'Jacarandá mimosifolia · Tipa · Canteros permeables',
+      narrative:
+        'Un cruce directo de calle a calle descubierto sobre las alturas fotogramétricas reales del GCBA: al sumar los lotes bajos linderos, el pasaje se ensancha en una plaza soleada con librerías, cafés y sombra de jacarandás entre torres históricas y modernas.',
+      branches: [
+        { to: 'S14', label: 'Plaza Interna Lavalle ↲ Maipú', dir: '↗', dist: '85 m', pos: { x: 70, y: 72 }, note: '★ Plaza expandida con gradas y jardín de lluvia' },
+        { to: 'S13', label: 'Puertita → Plaza Viamonte–Florida', dir: '↖', dist: '95 m', pos: { x: 30, y: 72 }, note: '★ Umbral angosto que se abre en oasis' },
+        { to: 'S11', label: 'Volver a Plaza Tucumán–Suipacha', dir: '↙', dist: '90 m', pos: { x: 14, y: 86 }, note: '★ Plaza de 2 baldíos reales', isBack: true },
+      ],
+    },
+    {
+      id: 'S13',
+      num: 13,
+      title: '13 · Puertita de Pasaje → Plaza Viamonte ↳ Florida',
+      subtitle: '★ Hallazgo GCBA: un acceso mínimo entre dos edificios que se abre de golpe en una gran plaza soleada',
+      location: 'Viamonte y Florida · Manzana GCBA 001-024',
+      blockId: '001-024',
+      kit: 'plaza_nativa',
+      sceneType: 'umbral',
+      photo: './public/renders/13-puertita-plaza-viamonte.jpg',
+      defaultAtmo: 'manana',
+      tag: '★ Puertita → Plaza',
+      mapPos: [62, 88],
+      metrics: { deltaT: '-3.3 °C', permeable: '78%', plusvalia: '+35%', horario: '07–23 hs' },
+      flora: 'Tipas monumentales · Jacarandás · Balcones vegetados',
+      narrative:
+        'El efecto sorpresa más poético del Biocentro: basta una "puertita" de pasaje entre dos fachadas históricas para atravesar la cáscara densa del Microcentro y desembocar en una plaza interna luminosa, silenciosa y rodeada de balcones con plantas.',
+      branches: [
+        { to: 'S14', label: 'Plaza Interna Lavalle ↲ Maipú', dir: '↗', dist: '105 m', pos: { x: 70, y: 72 }, note: '★ Plaza expandida con anfiteatro' },
+        { to: 'S02', label: 'Salir al Umbral Calle Florida', dir: '↖', dist: '40 m', pos: { x: 30, y: 72 }, note: 'Conexión directa con peatonal Florida' },
+        { to: 'S12', label: 'Volver a Pasaje Esmeralda–Maipú', dir: '↙', dist: '95 m', pos: { x: 14, y: 86 }, note: '★ Cruce recto 0°', isBack: true },
+      ],
+    },
+    {
+      id: 'S14',
+      num: 14,
+      title: '14 · Plaza Interna Lavalle ↲ Maipú',
+      subtitle: '★ Hallazgo GCBA: pasaje a 90° expandido con lotes bajos linderos en plaza con gradas y jardín de lluvia',
+      location: 'Lavalle y Maipú · Manzana GCBA 001-022',
+      blockId: '001-022',
+      kit: 'cultural',
+      sceneType: 'cultural',
+      photo: './public/renders/14-plaza-lavalle-maipu.jpg',
+      defaultAtmo: 'atardecer',
+      tag: '★ Plaza Expandida',
+      mapPos: [84, 88],
+      metrics: { deltaT: '-3.5 °C', permeable: '80%', plusvalia: '+33%', horario: '08–00 hs' },
+      flora: 'Tipa blanca · Gramíneas nativas · Muralismo botánico en medianeras',
+      narrative:
+        'Al anexar los edificios bajos vecinos al pasaje a 90° de Lavalle y Maipú, la operación deja de ser un simple corredor y se convierte en una plaza barrial con gradas de madera, jardín de lluvia absorbente y nuevos balcones residenciales mirando al centro verde.',
+      branches: [
+        { to: 'S10', label: 'Ver de noche · "Ojos en la Calle"', dir: '↗', dist: '22:00 hs', pos: { x: 70, y: 72 }, note: 'Cómo vive la plaza iluminada a la noche' },
+        { to: 'S11', label: 'Plaza Interna Tucumán–Suipacha', dir: '↖', dist: '120 m', pos: { x: 30, y: 72 }, note: '★ Plaza de 2 baldíos reales' },
+        { to: 'S12', label: 'Volver a Pasaje Esmeralda–Maipú', dir: '↙', dist: '85 m', pos: { x: 14, y: 86 }, note: '★ Cruce 0° real', isBack: true },
       ],
     },
   ];
@@ -437,7 +531,7 @@
   function renderStreetViewUI() {
     const sit = getSit(svState.currentId);
 
-    document.getElementById('sv-badge-num').textContent = `${sit.id} · ${sit.num}/10`;
+    document.getElementById('sv-badge-num').textContent = `${sit.id} · ${sit.num}/${SITUATIONS.length}`;
     document.getElementById('sv-badge-tag').textContent = sit.tag;
     document.getElementById('sv-badge-photo').classList.toggle('hidden', !sit.photo);
     document.getElementById('sv-title').textContent = sit.title;
@@ -474,7 +568,7 @@
       });
     });
 
-    document.getElementById('sv-progress-txt').textContent = `${svState.visited.size}/10 exploradas`;
+    document.getElementById('sv-progress-txt').textContent = `${svState.visited.size}/${SITUATIONS.length} exploradas`;
     document.getElementById('sv-progress-bar').style.width = `${(svState.visited.size / SITUATIONS.length) * 100}%`;
 
     document.getElementById('sv-dossier').innerHTML = `
