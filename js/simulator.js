@@ -1,14 +1,16 @@
 ﻿(() => {
   // =========================================================================
-  // 1. CONSTANTS & METADATA (50 Blocks: 10x5 Buenos Aires Microcentro Grid)
+  // 1. CONSTANTS & METADATA (45 Blocks: 9x5 Real Microcentro Polygon)
+  //    North: Av. Córdoba | South: Sarmiento (+ Diagonal Norte)
+  //    West: Av. 9 de Julio (+ Obelisco) | East: Av. L. N. Alem
   // =========================================================================
-  const GRID_COLS = 10;
+  const GRID_COLS = 9;
   const GRID_ROWS = 5;
   const BLOCK_SIZE = 100;
   const STREET_WIDTH = 14;
   const CELL_PITCH = BLOCK_SIZE + STREET_WIDTH;
 
-  const NS_STREETS = ['Av. 9 de Julio','C. Pellegrini','Suipacha','Esmeralda','Maipú','Florida','San Martín','Reconquista','25 de Mayo','L. N. Alem','Av. Madero'];
+  const NS_STREETS = ['Av. 9 de Julio','C. Pellegrini','Suipacha','Esmeralda','Maipú','Florida','San Martín','Reconquista','25 de Mayo','Av. L. N. Alem'];
   const EW_STREETS = ['Av. Córdoba','Viamonte','Tucumán','Lavalle','Av. Corrientes','Sarmiento'];
 
   const PHOTO_RENDERS = {
@@ -96,6 +98,30 @@
         if (col >= 4 && col <= 5 && row >= 1 && row <= 2) stage = 1;
         else if (col >= 2 && col <= 6 && row >= 1 && row <= 3) stage = 2;
 
+        // Older South/East blocks have heavier interior-block colmatación (basamentos/galpones)
+        const colmatacion = Math.min(0.95, 0.55 + (row / GRID_ROWS) * 0.25 + (col / GRID_COLS) * 0.18);
+        const basamentos = [];
+        const bSlots = [
+          { rx: -11, rz: -11, w: 20, d: 20 },
+          { rx: 11,  rz: -11, w: 20, d: 20 },
+          { rx: -11, rz: 11,  w: 20, d: 20 },
+          { rx: 11,  rz: 11,  w: 20, d: 20 },
+        ];
+        for (const bs of bSlots) {
+          if (rng() < colmatacion) {
+            basamentos.push({
+              x: cx + bs.rx + (rng() - 0.5) * 2,
+              z: cz + bs.rz + (rng() - 0.5) * 2,
+              w: bs.w - rng() * 2,
+              d: bs.d - rng() * 2,
+              h: 4.5 + rng() * 5.0, // 1 to 3 story interior galpón / cochera / salón bancario
+              col: rng() > 0.5 ? '#757068' : '#68655e',
+            });
+          }
+        }
+
+        const isGalerias = (row === 0 && col === 5); // Av. Córdoba / Viamonte / Florida / San Martín
+
         const block = {
           id, col, row, cx, cz, stage,
           northStreet: EW_STREETS[row], southStreet: EW_STREETS[row + 1],
@@ -103,49 +129,62 @@
           kit: KIT_KEYS[(row * 3 + col) % KIT_KEYS.length],
           medianera: MED_KEYS[(row + col) % MED_KEYS.length],
           pedestrianStreets: false,
+          basamentos,
+          isGalerias,
         };
         blocks.push(block);
 
-        const cSz = 24, dep = 24, midW = 52 / 3;
+        // Denser Microcentro perimeter (28m deep lots, tight party walls)
+        const cSz = 28, dep = 28, midW = 44 / 3;
         const specs = [
-          { s: 'NW', side: 'NW', mid: false, rx: -38, rz: -38, w: cSz, d: cSz, st: `${block.westStreet} esq. ${block.northStreet}` },
-          { s: 'NE', side: 'NE', mid: false, rx: 38, rz: -38, w: cSz, d: cSz, st: `${block.eastStreet} esq. ${block.northStreet}` },
-          { s: 'SW', side: 'SW', mid: false, rx: -38, rz: 38, w: cSz, d: cSz, st: `${block.westStreet} esq. ${block.southStreet}` },
-          { s: 'SE', side: 'SE', mid: false, rx: 38, rz: 38, w: cSz, d: cSz, st: `${block.eastStreet} esq. ${block.southStreet}` },
-          { s: 'N0', side: 'N', mid: false, rx: -midW, rz: -38, w: midW - 0.6, d: dep, st: block.northStreet },
-          { s: 'N1', side: 'N', mid: true,  rx: 0,     rz: -38, w: midW - 0.6, d: dep, st: block.northStreet },
-          { s: 'N2', side: 'N', mid: false, rx: midW,  rz: -38, w: midW - 0.6, d: dep, st: block.northStreet },
-          { s: 'S0', side: 'S', mid: false, rx: -midW, rz: 38,  w: midW - 0.6, d: dep, st: block.southStreet },
-          { s: 'S1', side: 'S', mid: true,  rx: 0,     rz: 38,  w: midW - 0.6, d: dep, st: block.southStreet },
-          { s: 'S2', side: 'S', mid: false, rx: midW,  rz: 38,  w: midW - 0.6, d: dep, st: block.southStreet },
-          { s: 'W0', side: 'W', mid: false, rx: -38, rz: -midW, w: dep, d: midW - 0.6, st: block.westStreet },
-          { s: 'W1', side: 'W', mid: true,  rx: -38, rz: 0,     w: dep, d: midW - 0.6, st: block.westStreet },
-          { s: 'W2', side: 'W', mid: false, rx: -38, rz: midW,  w: dep, d: midW - 0.6, st: block.westStreet },
-          { s: 'E0', side: 'E', mid: false, rx: 38,  rz: -midW, w: dep, d: midW - 0.6, st: block.eastStreet },
-          { s: 'E1', side: 'E', mid: true,  rx: 38,  rz: 0,     w: dep, d: midW - 0.6, st: block.eastStreet },
-          { s: 'E2', side: 'E', mid: false, rx: 38,  rz: midW,  w: dep, d: midW - 0.6, st: block.eastStreet },
+          { s: 'NW', side: 'NW', mid: false, rx: -36, rz: -36, w: cSz, d: cSz, st: `${block.westStreet} esq. ${block.northStreet}` },
+          { s: 'NE', side: 'NE', mid: false, rx: 36,  rz: -36, w: cSz, d: cSz, st: `${block.eastStreet} esq. ${block.northStreet}` },
+          { s: 'SW', side: 'SW', mid: false, rx: -36, rz: 36,  w: cSz, d: cSz, st: `${block.westStreet} esq. ${block.southStreet}` },
+          { s: 'SE', side: 'SE', mid: false, rx: 36,  rz: 36,  w: cSz, d: cSz, st: `${block.eastStreet} esq. ${block.southStreet}` },
+          { s: 'N0', side: 'N', mid: false, rx: -midW, rz: -36, w: midW - 0.3, d: dep, st: block.northStreet },
+          { s: 'N1', side: 'N', mid: true,  rx: 0,     rz: -36, w: midW - 0.3, d: dep, st: block.northStreet },
+          { s: 'N2', side: 'N', mid: false, rx: midW,  rz: -36, w: midW - 0.3, d: dep, st: block.northStreet },
+          { s: 'S0', side: 'S', mid: false, rx: -midW, rz: 36,  w: midW - 0.3, d: dep, st: block.southStreet },
+          { s: 'S1', side: 'S', mid: true,  rx: 0,     rz: 36,  w: midW - 0.3, d: dep, st: block.southStreet },
+          { s: 'S2', side: 'S', mid: false, rx: midW,  rz: 36,  w: midW - 0.3, d: dep, st: block.southStreet },
+          { s: 'W0', side: 'W', mid: false, rx: -36, rz: -midW, w: dep, d: midW - 0.3, st: block.westStreet },
+          { s: 'W1', side: 'W', mid: true,  rx: -36, rz: 0,     w: dep, d: midW - 0.3, st: block.westStreet },
+          { s: 'W2', side: 'W', mid: false, rx: -36, rz: midW,  w: dep, d: midW - 0.3, st: block.westStreet },
+          { s: 'E0', side: 'E', mid: false, rx: 36,  rz: -midW, w: dep, d: midW - 0.3, st: block.eastStreet },
+          { s: 'E1', side: 'E', mid: true,  rx: 36,  rz: 0,     w: dep, d: midW - 0.3, st: block.eastStreet },
+          { s: 'E2', side: 'E', mid: false, rx: 36,  rz: midW,  w: dep, d: midW - 0.3, st: block.eastStreet },
         ];
 
         for (const sp of specs) {
+          // Real Diagonal Norte (Av. R. Sáenz Peña) cuts SE from Obelisco (9 de Julio & Corrientes) across M-5-1 & M-5-2
+          if (row === 4 && col === 0 && (sp.s === 'NW' || sp.s === 'N0' || sp.s === 'W0' || sp.s === 'SE' || sp.s === 'S2' || sp.s === 'E2')) continue;
+          if (row === 4 && col === 1 && (sp.s === 'SW' || sp.s === 'W2')) continue;
+
           const r = rng();
-          let cat, floors, year, price;
-          if (sp.mid) {
-            if (r < 0.72) { cat = 'candidato'; floors = 2 + Math.floor(rng() * 3); year = 1938 + Math.floor(rng() * 35); price = 1250 + Math.round(rng() * 350); }
-            else if (r < 0.88) { cat = 'oficina_vacia'; floors = 6 + Math.floor(rng() * 6); year = 1968 + Math.floor(rng() * 25); price = 1500 + Math.round(rng() * 300); }
-            else { cat = 'consolidado'; floors = 7 + Math.floor(rng() * 5); year = 1955 + Math.floor(rng() * 40); price = 1800 + Math.round(rng() * 350); }
+          let cat, floors, year, price, landmarkName = '';
+          if (isGalerias) {
+            cat = 'patrimonio';
+            floors = 6;
+            year = 1889;
+            price = 2900;
+            landmarkName = 'Galerías Pacífico';
+          } else if (sp.mid) {
+            if (r < 0.64) { cat = 'candidato'; floors = 2 + Math.floor(rng() * 3); year = 1938 + Math.floor(rng() * 35); price = 1250 + Math.round(rng() * 350); }
+            else if (r < 0.85) { cat = 'oficina_vacia'; floors = 8 + Math.floor(rng() * 7); year = 1968 + Math.floor(rng() * 25); price = 1500 + Math.round(rng() * 300); }
+            else { cat = 'consolidado'; floors = 9 + Math.floor(rng() * 6); year = 1955 + Math.floor(rng() * 40); price = 1800 + Math.round(rng() * 350); }
           } else if (sp.side.length === 2) {
-            if (r < 0.28) { cat = 'patrimonio'; floors = 6 + Math.floor(rng() * 4); year = 1912 + Math.floor(rng() * 26); price = 2250 + Math.round(rng() * 400); }
-            else if (r < 0.62) { cat = 'oficina_vacia'; floors = 9 + Math.floor(rng() * 8); year = 1972 + Math.floor(rng() * 28); price = 1600 + Math.round(rng() * 350); }
-            else { cat = 'oficina_activa'; floors = 10 + Math.floor(rng() * 9); year = 1985 + Math.floor(rng() * 32); price = 2100 + Math.round(rng() * 450); }
+            if (r < 0.28) { cat = 'patrimonio'; floors = 7 + Math.floor(rng() * 5); year = 1912 + Math.floor(rng() * 26); price = 2250 + Math.round(rng() * 400); }
+            else if (r < 0.62) { cat = 'oficina_vacia'; floors = 11 + Math.floor(rng() * 9); year = 1972 + Math.floor(rng() * 28); price = 1600 + Math.round(rng() * 350); }
+            else { cat = 'oficina_activa'; floors = 12 + Math.floor(rng() * 10); year = 1985 + Math.floor(rng() * 32); price = 2100 + Math.round(rng() * 450); }
           } else {
-            if (r < 0.14) { cat = 'patrimonio'; floors = 5 + Math.floor(rng() * 4); year = 1915 + Math.floor(rng() * 25); price = 2150 + Math.round(rng() * 350); }
-            else if (r < 0.48) { cat = 'oficina_vacia'; floors = 7 + Math.floor(rng() * 7); year = 1965 + Math.floor(rng() * 30); price = 1550 + Math.round(rng() * 300); }
-            else if (r < 0.72) { cat = 'consolidado'; floors = 6 + Math.floor(rng() * 6); year = 1958 + Math.floor(rng() * 40); price = 1850 + Math.round(rng() * 350); }
-            else if (r < 0.85) { cat = 'candidato'; floors = 2 + Math.floor(rng() * 3); year = 1940 + Math.floor(rng() * 32); price = 1300 + Math.round(rng() * 320); }
-            else { cat = 'oficina_activa'; floors = 8 + Math.floor(rng() * 8); year = 1988 + Math.floor(rng() * 28); price = 2050 + Math.round(rng() * 350); }
+            if (r < 0.14) { cat = 'patrimonio'; floors = 6 + Math.floor(rng() * 5); year = 1915 + Math.floor(rng() * 25); price = 2150 + Math.round(rng() * 350); }
+            else if (r < 0.48) { cat = 'oficina_vacia'; floors = 9 + Math.floor(rng() * 8); year = 1965 + Math.floor(rng() * 30); price = 1550 + Math.round(rng() * 300); }
+            else if (r < 0.72) { cat = 'consolidado'; floors = 8 + Math.floor(rng() * 7); year = 1958 + Math.floor(rng() * 40); price = 1850 + Math.round(rng() * 350); }
+            else if (r < 0.84) { cat = 'candidato'; floors = 2 + Math.floor(rng() * 3); year = 1940 + Math.floor(rng() * 32); price = 1300 + Math.round(rng() * 320); }
+            else { cat = 'oficina_activa'; floors = 10 + Math.floor(rng() * 9); year = 1988 + Math.floor(rng() * 28); price = 2050 + Math.round(rng() * 350); }
           }
           let score = 0;
-          if (cat === 'patrimonio') score = 5;
+          if (cat === 'patrimonio') score = 0;
           else {
             if (sp.mid) score += 45;
             if (cat === 'candidato') score += 35;
@@ -160,8 +199,9 @@
           const pal = PALETTES[cat];
           parcels.push({
             id: `${id}-${sp.s}`, blockId: id, col, row, side: sp.side, isMidBlock: sp.mid,
-            x: cx + sp.rx, z: cz + sp.rz, w: sp.w, d: sp.d, floors, h: floors * 3.1,
-            category: cat, demolitionScore: score, basePriceM2: price,
+            x: cx + sp.rx, z: cz + sp.rz, w: sp.w, d: sp.d, floors, h: floors * 3.2,
+            category: cat, aphLevel: isGalerias ? 'Integral' : null, name: landmarkName,
+            demolitionScore: score, basePriceM2: price,
             demolished: false, builtM2, landM2, yearBuilt: year, streetName: sp.st,
             tint: pal[Math.floor(rng() * pal.length)],
           });
@@ -808,10 +848,10 @@
       drawPoly(sw, state.nightMode ? '#2f343b' : '#c7c1b6', isSel ? '#f0b24a' : null);
 
       const core = [
-        project(b.cx - 26, 0.2, b.cz - 26, basis),
-        project(b.cx + 26, 0.2, b.cz - 26, basis),
-        project(b.cx + 26, 0.2, b.cz + 26, basis),
-        project(b.cx - 26, 0.2, b.cz + 26, basis),
+        project(b.cx - 22, 0.2, b.cz - 22, basis),
+        project(b.cx + 22, 0.2, b.cz - 22, basis),
+        project(b.cx + 22, 0.2, b.cz + 22, basis),
+        project(b.cx - 22, 0.2, b.cz + 22, basis),
       ];
       if (!isOpen) {
         drawPoly(core, state.nightMode ? '#21252b' : '#7a7771', null);
@@ -861,7 +901,20 @@
       }
     }
 
-    // Collect renderable 3D items (buildings + trees) sorted back-to-front
+    // Real Diagonal Norte (Av. Pres. Roque Sáenz Peña) cutting SE from Obelisco (9 de Julio & Corrientes)
+    const totalW_dn = GRID_COLS * BLOCK_SIZE + (GRID_COLS - 1) * STREET_WIDTH;
+    const totalD_dn = GRID_ROWS * BLOCK_SIZE + (GRID_ROWS - 1) * STREET_WIDTH;
+    const obX = -totalW_dn / 2 - STREET_WIDTH / 2;
+    const obZ = -totalD_dn / 2 + 4 * CELL_PITCH - STREET_WIDTH / 2;
+    const dnDx = 195, dnDz = 160, dnW = 11;
+    drawPoly([
+      project(obX - dnW, 0.14, obZ + dnW, basis),
+      project(obX + dnW, 0.14, obZ - dnW, basis),
+      project(obX + dnDx + dnW, 0.14, obZ + dnDz - dnW, basis),
+      project(obX + dnDx - dnW, 0.14, obZ + dnDz + dnW, basis),
+    ], state.nightMode ? '#262b34' : '#5e636b', null);
+
+    // Collect renderable 3D items (buildings + interior basamentos + Obelisco + trees) sorted back-to-front
     const demolishedSet = new Set(
       state.beforeCompare ? [] : state.parcels.filter(p => p.demolished).map(p => p.id)
     );
@@ -872,6 +925,22 @@
       const distSq = (p.x - basis.cx) ** 2 + (p.h / 2 - basis.cy) ** 2 + (p.z - basis.cz) ** 2;
       drawList.push({ type: 'b', p, distSq });
     }
+    // Interior-block colmatación (low 1-3 floor galpones/cocheras/basamentos occupying closed pulmones)
+    for (const b of state.blocks) {
+      const isOpen = !state.beforeCompare && sim.openBlockIds.has(b.id);
+      if (isOpen || !b.basamentos) continue;
+      for (const bm of b.basamentos) {
+        const distSq = (bm.x - basis.cx) ** 2 + (bm.h / 2 - basis.cy) ** 2 + (bm.z - basis.cz) ** 2;
+        drawList.push({ type: 'bm', bm, distSq });
+      }
+    }
+    // Iconic Obelisco landmark at Av. 9 de Julio & Av. Corrientes
+    drawList.push({
+      type: 'obelisco',
+      x: obX - 8,
+      z: obZ,
+      distSq: (obX - 8 - basis.cx) ** 2 + (33 - basis.cy) ** 2 + (obZ - basis.cz) ** 2,
+    });
     if (isReal && state.showRealTrees) {
       for (const t of state.realTrees) {
         const distSq = (t.x - basis.cx) ** 2 + (6 - basis.cy) ** 2 + (t.z - basis.cz) ** 2;
@@ -921,9 +990,18 @@
       }
     }
 
-    // Draw 3D buildings & trees back-to-front
+    // Draw 3D buildings, interior basamentos, Obelisco & trees back-to-front
     const hitPolys = [];
     for (const item of drawList) {
+      if (item.type === 'obelisco') {
+        drawPrism(item.x, item.z, 7.5, 7.5, 0.2, 67.5, '#f4f2ec', basis, sunDir, {});
+        continue;
+      }
+      if (item.type === 'bm') {
+        const bm = item.bm;
+        drawPrism(bm.x, bm.z, bm.w, bm.d, 0.2, bm.h, bm.col, basis, sunDir, {});
+        continue;
+      }
       if (item.type === 't') {
         const th = item.h || 5.5;
         const top = project(item.x, th, item.z, basis);
@@ -1006,25 +1084,22 @@
         ctx.fillText(label, pt.x, pt.y);
       };
 
-      if (isReal && state.realStreetLines) {
-        for (const s of state.realStreetLines.ns) {
-          drawStreetBadge(s.name, s.x, 420);
-        }
-        for (const s of state.realStreetLines.ew) {
-          drawStreetBadge(s.name, -585, s.z);
-        }
-      } else {
-        // North-South streets (placed along southern and northern edges)
-        for (let i = 0; i <= GRID_COLS; i++) {
-          const sx = startX + i * CELL_PITCH - STREET_WIDTH / 2;
-          drawStreetBadge(NS_STREETS[i], sx, totalD / 2 + 16);
-        }
-        // East-West streets (placed along western edge)
-        for (let j = 0; j <= GRID_ROWS; j++) {
-          const sz = startZ + j * CELL_PITCH - STREET_WIDTH / 2;
-          drawStreetBadge(EW_STREETS[j], -totalW / 2 - 26, sz);
-        }
+      // North-South streets (Av. 9 de Julio -> Av. L. N. Alem)
+      for (let i = 0; i <= GRID_COLS; i++) {
+        const sx = startX + i * CELL_PITCH - STREET_WIDTH / 2;
+        drawStreetBadge(NS_STREETS[i], sx, totalD / 2 + 16);
       }
+      // East-West streets (Av. Córdoba -> Sarmiento)
+      for (let j = 0; j <= GRID_ROWS; j++) {
+        const sz = startZ + j * CELL_PITCH - STREET_WIDTH / 2;
+        drawStreetBadge(EW_STREETS[j], -totalW / 2 - 26, sz);
+      }
+      // Recognizable Buenos Aires landmarks & boundary cues
+      drawStreetBadge('Obelisco', obX - 8, obZ - 16);
+      drawStreetBadge('Diagonal Norte', obX + 95, obZ + 82);
+      const galBlock = state.blocks.find(b => b.isGalerias);
+      if (galBlock) drawStreetBadge('Galerías Pacífico (APH)', galBlock.cx, galBlock.cz);
+      drawStreetBadge('→ Catalinas / CCK / Luna Park', totalW / 2 + 60, 0);
     }
 
     requestAnimationFrame(renderFrame);
