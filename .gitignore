@@ -1,4 +1,6 @@
-# Local raw source renders (published copies live in public/renders/)
+# Local raw source renders & intermediate OSM downloads
 assets/
 OxigenoBA/
+scripts/osm_microcentro_raw.json
+
 

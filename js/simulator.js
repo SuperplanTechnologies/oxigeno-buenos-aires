@@ -172,12 +172,18 @@
   }
 
   // =========================================================================
-  // 3. STATE & SIMULATION ENGINE
+  // 3. STATE & SIMULATION ENGINE (PARAMETRIC + REAL GCBA/OSM MICROCENTRO)
   // =========================================================================
-  const city = generateCity();
+  const parametricCity = generateCity();
+  let realCity = null;
   const state = {
-    blocks: city.blocks,
-    parcels: city.parcels,
+    dataMode: 'parametric', // auto-switches to 'real' when microcentro-real.json loads
+    showRealTrees: true,
+    realTrees: [],
+    realStreetLines: null,
+    realMeta: null,
+    blocks: parametricCity.blocks,
+    parcels: parametricCity.parcels,
     stagePreset: 1,
     toolMode: 'demolish',
     overlay: 'potencial',
@@ -196,6 +202,109 @@
     rmKit: 'gastronomico',
     rmAtmo: 'atardecer',
   };
+
+  function getTreeSpeciesColor(species = '') {
+    const s = species.toLowerCase();
+    if (s.includes('jacarand')) return '#8d68c4';
+    if (s.includes('lapacho') || s.includes('palo borracho') || s.includes('ceibo')) return '#d96b9e';
+    if (s.includes('tipa') || s.includes('gomero') || s.includes('magnolia')) return '#2d7a42';
+    return '#558f52';
+  }
+
+  function buildRealCity(json) {
+    const rng = createRng(202602);
+    const blocks = json.blocks.map((b, idx) => {
+      const stage = (b.col >= 4 && b.col <= 5 && b.row >= 1 && b.row <= 2)
+        ? 1
+        : (b.col >= 3 && b.col <= 7 && b.row >= 0 && b.row <= 3)
+          ? 2 : 3;
+      return {
+        ...b,
+        stage,
+        kit: KIT_KEYS[idx % KIT_KEYS.length],
+        medianera: MED_KEYS[idx % MED_KEYS.length],
+        pedestrianStreets: false,
+      };
+    });
+    const bMap = new Map(blocks.map(b => [b.id, b]));
+    const parcels = json.buildings.map((b) => {
+      const blk = bMap.get(b.blockId);
+      const dx = blk ? b.cx - blk.cx : 0;
+      const dz = blk ? b.cz - blk.cz : 0;
+      const side = Math.abs(dx) > Math.abs(dz) ? (dx >= 0 ? 'E' : 'W') : (dz >= 0 ? 'S' : 'N');
+      const xs = b.pts.map(pt => pt[0]);
+      const zs = b.pts.map(pt => pt[1]);
+      const w = Math.max(8, Math.max(...xs) - Math.min(...xs));
+      const d = Math.max(8, Math.max(...zs) - Math.min(...zs));
+      const pal = PALETTES[b.category] || PALETTES.consolidado;
+      const basePriceM2 = b.category === 'patrimonio' ? 2350 : b.category === 'candidato' ? 1480 : b.category === 'oficina_vacia' ? 1680 : 2100;
+      return {
+        id: b.id,
+        blockId: b.blockId,
+        col: b.col,
+        row: b.row,
+        side,
+        isMidBlock: b.isMidBlock,
+        x: b.cx,
+        z: b.cz,
+        w,
+        d,
+        pts: b.pts,
+        floors: b.floors,
+        h: b.height,
+        category: b.category,
+        aphLevel: b.aphLevel,
+        aphDenom: b.aphDenom,
+        name: b.name,
+        fotRatio: b.fotRatio,
+        demolitionScore: b.demolitionScore,
+        basePriceM2,
+        demolished: false,
+        builtM2: b.builtM2,
+        landM2: b.areaM2,
+        yearBuilt: b.category === 'patrimonio' ? 1922 : b.floors <= 4 ? 1954 : 1978,
+        streetName: b.streetName,
+        tint: pal[Math.floor(rng() * pal.length)],
+      };
+    });
+    const trees = (json.trees || []).map(t => ({
+      ...t,
+      col: getTreeSpeciesColor(t.species),
+    }));
+    return { blocks, parcels, trees, streetLines: json.streetLines, meta: json.meta };
+  }
+
+  function switchDataMode(mode) {
+    if (mode === 'real' && !realCity) return;
+    state.dataMode = mode;
+    if (mode === 'real') {
+      state.blocks = realCity.blocks;
+      state.parcels = realCity.parcels;
+      state.realTrees = realCity.trees;
+      state.realStreetLines = realCity.streetLines;
+      state.realMeta = realCity.meta;
+      state.selectedBlockId = state.blocks.find(b => b.id === 'M-2-5')?.id || state.blocks[0]?.id;
+    } else {
+      state.blocks = parametricCity.blocks;
+      state.parcels = parametricCity.parcels;
+      state.realTrees = [];
+      state.selectedBlockId = 'M-2-5';
+    }
+    state.selectedParcelId = null;
+    applyStage(state.stagePreset);
+    runSimulation();
+    renderUI();
+  }
+
+  // Load real Microcentro dataset (OSM + GCBA APH & Arbolado) automatically
+  fetch('./public/data/microcentro-real.json')
+    .then(r => (r.ok ? r.json() : null))
+    .then(json => {
+      if (!json || !json.buildings) return;
+      realCity = buildRealCity(json);
+      switchDataMode('real');
+    })
+    .catch(() => { /* fallback stays on parametricCity */ });
 
   function applyStage(maxStage) {
     state.stagePreset = maxStage;
@@ -432,10 +541,19 @@
       if (u < 22) return '#78a665';
       return '#2a855e';
     }
+    if (state.overlay === 'aph') {
+      if (p.category === 'patrimonio') {
+        if (p.aphLevel === 'Integral') return '#1d4ed8';
+        if (p.aphLevel === 'Estructural') return '#2563eb';
+        if (p.aphLevel === 'Cautelar') return '#0891b2';
+        return '#3b82f6';
+      }
+      return '#a8a49d';
+    }
     if (state.overlay === 'potencial') {
-      if (p.category === 'patrimonio') return '#668196';
-      if (p.demolitionScore >= 75) return '#cf5936';
-      if (p.demolitionScore >= 50) return '#de974e';
+      if (p.category === 'patrimonio') return '#3b74a6';
+      if (p.demolitionScore >= 68) return '#cf5936';
+      if (p.demolitionScore >= 48) return '#de974e';
       return '#aba7a0';
     }
     if (state.overlay === 'reconversion') {
@@ -537,6 +655,92 @@
     return [t0, t1, t2, t3, b0, b1, b2, b3];
   }
 
+  function drawPolygonBuilding(p, baseHex, basis, sunDir, opts = {}) {
+    const pts = p.pts;
+    if (!pts || pts.length < 3) return null;
+    const y0 = 0.2, y1 = 0.2 + p.h;
+    const baseProj = [];
+    const topProj = [];
+    for (let i = 0; i < pts.length; i++) {
+      const bp = project(pts[i][0], y0, pts[i][1], basis);
+      const tp = project(pts[i][0], y1, pts[i][1], basis);
+      if (!bp || !tp) return null;
+      baseProj.push(bp);
+      topProj.push(tp);
+    }
+
+    const nightMul = state.nightMode ? 0.52 : 1.0;
+    const isHov = opts.hovered;
+    const isSel = opts.selected;
+    const isCand = opts.highCandidate;
+    const stroke = isSel
+      ? '#f0b24a'
+      : isHov
+      ? '#ff4d22'
+      : isCand && state.overlay === 'potencial'
+      ? '#8a230b'
+      : (state.nightMode ? 'rgba(0,0,0,0.45)' : 'rgba(20,24,30,0.28)');
+
+    // Compute winding to get outward wall normals
+    let signedArea = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const [x1, z1] = pts[i];
+      const [x2, z2] = pts[(i + 1) % pts.length];
+      signedArea += x1 * z2 - x2 * z1;
+    }
+    const cw = signedArea > 0 ? 1 : -1;
+
+    for (let i = 0; i < pts.length; i++) {
+      const j = (i + 1) % pts.length;
+      const [x1, z1] = pts[i];
+      const [x2, z2] = pts[j];
+      const ex = x2 - x1, ez = z2 - z1;
+      const len = Math.hypot(ex, ez) || 1;
+      const nx = (ez / len) * cw;
+      const nz = (-ex / len) * cw;
+      const mx = (x1 + x2) * 0.5, mz = (z1 + z2) * 0.5;
+      const toCamX = basis.cx - mx, toCamZ = basis.cz - mz;
+      if (nx * toCamX + nz * toCamZ < 0) continue;
+
+      const dot = Math.max(0.45, 0.74 + (nx * sunDir.x + nz * sunDir.z) * 0.26);
+      const col = shadeHex(baseHex, dot * nightMul * (isHov ? 1.18 : 1));
+      drawPoly([baseProj[i], baseProj[j], topProj[j], topProj[i]], col, stroke);
+    }
+
+    // Roof cap
+    const roofCol = shadeHex(baseHex, 1.06 * nightMul * (isHov ? 1.18 : 1));
+    drawPoly(topProj, roofCol, stroke);
+
+    // Rooftop badges (demolition candidate × OR APH heritage shield)
+    const rc = project(p.x, y1 + 0.4, p.z, basis);
+    if (rc) {
+      if (isCand && (state.overlay === 'potencial' || state.toolMode === 'demolish')) {
+        const r = Math.max(2.8, Math.min(7, (3.8 * basis.fov) / rc.d));
+        ctx.fillStyle = '#d94420';
+        ctx.beginPath(); ctx.arc(rc.x, rc.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1, r * 0.24);
+        const s = r * 0.45;
+        ctx.beginPath();
+        ctx.moveTo(rc.x - s, rc.y - s); ctx.lineTo(rc.x + s, rc.y + s);
+        ctx.moveTo(rc.x + s, rc.y - s); ctx.lineTo(rc.x - s, rc.y + s);
+        ctx.stroke();
+      } else if (p.category === 'patrimonio' && state.overlay === 'aph') {
+        const r = Math.max(3, Math.min(7, (4.0 * basis.fov) / rc.d));
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(rc.x, rc.y - r);
+        ctx.lineTo(rc.x + r, rc.y);
+        ctx.lineTo(rc.x, rc.y + r);
+        ctx.lineTo(rc.x - r, rc.y);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    return topProj.concat(baseProj);
+  }
+
   function renderFrame() {
     // Smooth camera interpolation
     if (state.cameraMode === 'orbital') {
@@ -579,8 +783,9 @@
     const shadowScale = state.nightMode ? 0 : Math.min(1.6, 0.35 / Math.max(0.22, sunDir.y));
 
     // Draw base city asphalt plane
-    const halfW = (GRID_COLS * CELL_PITCH) / 2 + 25;
-    const halfD = (GRID_ROWS * CELL_PITCH) / 2 + 25;
+    const isReal = state.dataMode === 'real';
+    const halfW = isReal ? 660 : (GRID_COLS * CELL_PITCH) / 2 + 25;
+    const halfD = isReal ? 460 : (GRID_ROWS * CELL_PITCH) / 2 + 25;
     const gp = [
       project(-halfW, 0, -halfD, basis),
       project(halfW, 0, -halfD, basis),
@@ -590,86 +795,111 @@
     drawPoly(gp, state.nightMode ? '#1e2229' : '#50545b', null);
 
     // Draw blocks (sidewalks, pedestrian streets, pulmones)
-    for (const b of state.blocks) {
-      const isOpen = sim.openBlockIds.has(b.id);
-      const openSides = sim.blockOpenSides.get(b.id);
-      const isSel = b.id === state.selectedBlockId;
+    if (!isReal) {
+      for (const b of state.blocks) {
+        const isOpen = sim.openBlockIds.has(b.id);
+        const openSides = sim.blockOpenSides.get(b.id);
+        const isSel = b.id === state.selectedBlockId;
 
-      // Pedestrian street fill
-      if (!state.beforeCompare && b.pedestrianStreets) {
-        const ps = [
-          project(b.cx - 57, 0.05, b.cz - 57, basis),
-          project(b.cx + 57, 0.05, b.cz - 57, basis),
-          project(b.cx + 57, 0.05, b.cz + 57, basis),
-          project(b.cx - 57, 0.05, b.cz + 57, basis),
-        ];
-        drawPoly(ps, state.nightMode ? '#4a4035' : '#ccb89c', null);
-      }
-
-      // 100x100 sidewalk
-      const sw = [
-        project(b.cx - 50, 0.1, b.cz - 50, basis),
-        project(b.cx + 50, 0.1, b.cz - 50, basis),
-        project(b.cx + 50, 0.1, b.cz + 50, basis),
-        project(b.cx - 50, 0.1, b.cz + 50, basis),
-      ];
-      drawPoly(sw, state.nightMode ? '#2f343b' : '#c7c1b6', isSel ? '#f0b24a' : null);
-
-      // Interior pulmón (52x52)
-      const core = [
-        project(b.cx - 26, 0.2, b.cz - 26, basis),
-        project(b.cx + 26, 0.2, b.cz - 26, basis),
-        project(b.cx + 26, 0.2, b.cz + 26, basis),
-        project(b.cx - 26, 0.2, b.cz + 26, basis),
-      ];
-      if (!isOpen) {
-        drawPoly(core, state.nightMode ? '#21252b' : '#7a7771', null);
-      } else {
-        drawPoly(core, state.nightMode ? '#224730' : '#5c9152', null);
-
-        // Stone paths connecting open sides (0° & 90°)
-        const pathCol = state.nightMode ? '#5e5548' : '#dcd0bc';
-        const drawStrip = (x0, z0, x1, z1) => drawPoly([
-          project(b.cx + x0, 0.25, b.cz + z0, basis),
-          project(b.cx + x1, 0.25, b.cz + z0, basis),
-          project(b.cx + x1, 0.25, b.cz + z1, basis),
-          project(b.cx + x0, 0.25, b.cz + z1, basis),
-        ], pathCol, null);
-
-        drawStrip(-9, -9, 9, 9);
-        if (openSides.has('N')) drawStrip(-5, -56, 5, 0);
-        if (openSides.has('S')) drawStrip(-5, 0, 5, 56);
-        if (openSides.has('E')) drawStrip(0, -5, 56, 5);
-        if (openSides.has('W')) drawStrip(-56, -5, 0, 5);
-
-        // Kit visual marker inside pulmón
-        if (b.kit === 'estudio') {
-          drawPoly([
-            project(b.cx - 10, 0.3, b.cz - 4, basis),
-            project(b.cx + 10, 0.3, b.cz - 4, basis),
-            project(b.cx + 10, 0.3, b.cz + 4, basis),
-            project(b.cx - 10, 0.3, b.cz + 4, basis),
-          ], state.nightMode ? '#22536b' : '#58a3ba', null);
-        } else if (b.kit === 'gastronomico') {
-          drawPoly([
-            project(b.cx - 12, 0.3, b.cz - 10, basis),
-            project(b.cx + 2, 0.3, b.cz - 10, basis),
-            project(b.cx + 2, 0.3, b.cz + 2, basis),
-            project(b.cx - 12, 0.3, b.cz + 2, basis),
-          ], '#9c663d', null);
+        if (!state.beforeCompare && b.pedestrianStreets) {
+          const ps = [
+            project(b.cx - 57, 0.05, b.cz - 57, basis),
+            project(b.cx + 57, 0.05, b.cz - 57, basis),
+            project(b.cx + 57, 0.05, b.cz + 57, basis),
+            project(b.cx - 57, 0.05, b.cz + 57, basis),
+          ];
+          drawPoly(ps, state.nightMode ? '#4a4035' : '#ccb89c', null);
         }
 
-        // Warm glow at night ("Ojos en la calle")
-        if (state.nightMode) {
-          const cPt = project(b.cx, 2, b.cz, basis);
-          if (cPt) {
-            const rad = Math.max(8, Math.min(48, (26 * basis.fov) / cPt.d));
-            const rg = ctx.createRadialGradient(cPt.x, cPt.y, 1, cPt.x, cPt.y, rad);
-            rg.addColorStop(0, 'rgba(255, 200, 105, 0.65)');
-            rg.addColorStop(1, 'rgba(255, 175, 70, 0)');
-            ctx.fillStyle = rg;
-            ctx.beginPath(); ctx.arc(cPt.x, cPt.y, rad, 0, Math.PI * 2); ctx.fill();
+        const sw = [
+          project(b.cx - 50, 0.1, b.cz - 50, basis),
+          project(b.cx + 50, 0.1, b.cz - 50, basis),
+          project(b.cx + 50, 0.1, b.cz + 50, basis),
+          project(b.cx - 50, 0.1, b.cz + 50, basis),
+        ];
+        drawPoly(sw, state.nightMode ? '#2f343b' : '#c7c1b6', isSel ? '#f0b24a' : null);
+
+        const core = [
+          project(b.cx - 26, 0.2, b.cz - 26, basis),
+          project(b.cx + 26, 0.2, b.cz - 26, basis),
+          project(b.cx + 26, 0.2, b.cz + 26, basis),
+          project(b.cx - 26, 0.2, b.cz + 26, basis),
+        ];
+        if (!isOpen) {
+          drawPoly(core, state.nightMode ? '#21252b' : '#7a7771', null);
+        } else {
+          drawPoly(core, state.nightMode ? '#224730' : '#5c9152', null);
+          const pathCol = state.nightMode ? '#5e5548' : '#dcd0bc';
+          const drawStrip = (x0, z0, x1, z1) => drawPoly([
+            project(b.cx + x0, 0.25, b.cz + z0, basis),
+            project(b.cx + x1, 0.25, b.cz + z0, basis),
+            project(b.cx + x1, 0.25, b.cz + z1, basis),
+            project(b.cx + x0, 0.25, b.cz + z1, basis),
+          ], pathCol, null);
+
+          drawStrip(-9, -9, 9, 9);
+          if (openSides.has('N')) drawStrip(-5, -56, 5, 0);
+          if (openSides.has('S')) drawStrip(-5, 0, 5, 56);
+          if (openSides.has('E')) drawStrip(0, -5, 56, 5);
+          if (openSides.has('W')) drawStrip(-56, -5, 0, 5);
+
+          if (b.kit === 'estudio') {
+            drawPoly([
+              project(b.cx - 10, 0.3, b.cz - 4, basis),
+              project(b.cx + 10, 0.3, b.cz - 4, basis),
+              project(b.cx + 10, 0.3, b.cz + 4, basis),
+              project(b.cx - 10, 0.3, b.cz + 4, basis),
+            ], state.nightMode ? '#22536b' : '#58a3ba', null);
+          } else if (b.kit === 'gastronomico') {
+            drawPoly([
+              project(b.cx - 12, 0.3, b.cz - 10, basis),
+              project(b.cx + 2, 0.3, b.cz - 10, basis),
+              project(b.cx + 2, 0.3, b.cz + 2, basis),
+              project(b.cx - 12, 0.3, b.cz + 2, basis),
+            ], '#9c663d', null);
           }
+
+          if (state.nightMode) {
+            const cPt = project(b.cx, 2, b.cz, basis);
+            if (cPt) {
+              const rad = Math.max(8, Math.min(48, (26 * basis.fov) / cPt.d));
+              const rg = ctx.createRadialGradient(cPt.x, cPt.y, 1, cPt.x, cPt.y, rad);
+              rg.addColorStop(0, 'rgba(255, 200, 105, 0.65)');
+              rg.addColorStop(1, 'rgba(255, 175, 70, 0)');
+              ctx.fillStyle = rg;
+              ctx.beginPath(); ctx.arc(cPt.x, cPt.y, rad, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+      }
+    } else {
+      // Real Microcentro mode: block sidewalk pads + green garden footprint on demolished real parcels
+      for (const b of state.blocks) {
+        const isOpen = sim.openBlockIds.has(b.id);
+        const isSel = b.id === state.selectedBlockId;
+        const sw = [
+          project(b.cx - 52, 0.08, b.cz - 52, basis),
+          project(b.cx + 52, 0.08, b.cz - 52, basis),
+          project(b.cx + 52, 0.08, b.cz + 52, basis),
+          project(b.cx - 52, 0.08, b.cz + 52, basis),
+        ];
+        drawPoly(sw, state.nightMode ? '#2b3038' : '#c9c3b8', isSel ? '#f0b24a' : null);
+        if (isOpen) {
+          const core = [
+            project(b.cx - 24, 0.14, b.cz - 24, basis),
+            project(b.cx + 24, 0.14, b.cz - 24, basis),
+            project(b.cx + 24, 0.14, b.cz + 24, basis),
+            project(b.cx - 24, 0.14, b.cz + 24, basis),
+          ];
+          drawPoly(core, state.nightMode ? '#1e422c' : '#5e9453', null);
+        }
+      }
+      // Draw green permeable garden pad directly on each demolished real footprint
+      if (!state.beforeCompare) {
+        for (const p of state.parcels) {
+          if (!p.demolished || !p.pts) continue;
+          const gPts = p.pts.map(pt => project(pt[0], 0.18, pt[1], basis));
+          drawPoly(gPts, state.nightMode ? '#224c32' : '#579650', state.nightMode ? '#2e6b44' : '#3d7539');
         }
       }
     }
@@ -685,6 +915,20 @@
       const distSq = (p.x - basis.cx) ** 2 + (p.h / 2 - basis.cy) ** 2 + (p.z - basis.cz) ** 2;
       drawList.push({ type: 'b', p, distSq });
     }
+    if (isReal && state.showRealTrees) {
+      for (const t of state.realTrees) {
+        const distSq = (t.x - basis.cx) ** 2 + (6 - basis.cy) ** 2 + (t.z - basis.cz) ** 2;
+        drawList.push({
+          type: 't',
+          x: t.x,
+          z: t.z,
+          col: t.col,
+          h: t.monumental ? Math.min(13, Math.max(7.5, t.height * 0.5)) : 5.2,
+          monumental: t.monumental,
+          distSq,
+        });
+      }
+    }
     for (const b of state.blocks) {
       if (!sim.openBlockIds.has(b.id)) continue;
       const treeSpots = [
@@ -696,13 +940,13 @@
       for (const [ox, oz, col] of treeSpots) {
         const tx = b.cx + ox, tz = b.cz + oz;
         const distSq = (tx - basis.cx) ** 2 + (5 - basis.cy) ** 2 + (tz - basis.cz) ** 2;
-        drawList.push({ type: 't', x: tx, z: tz, col, distSq });
+        drawList.push({ type: 't', x: tx, z: tz, col, h: 5.5, monumental: false, distSq });
       }
     }
     drawList.sort((a, b) => b.distSq - a.distSq);
 
     // Draw shadows first on ground
-    if (!state.nightMode) {
+    if (!state.nightMode && !isReal) {
       ctx.fillStyle = 'rgba(20, 26, 36, 0.14)';
       for (const item of drawList) {
         if (item.type !== 'b') continue;
@@ -724,10 +968,19 @@
     const hitPolys = [];
     for (const item of drawList) {
       if (item.type === 't') {
-        const top = project(item.x, 5.5, item.z, basis);
+        const th = item.h || 5.5;
+        const top = project(item.x, th, item.z, basis);
         const base = project(item.x, 0.3, item.z, basis);
         if (!top || !base) continue;
-        const r = Math.max(2.5, Math.min(20, (4.2 * basis.fov) / top.d));
+        const radScale = item.monumental ? 6.4 : 4.0;
+        const r = Math.max(2.5, Math.min(24, (radScale * basis.fov) / top.d));
+        if (item.monumental) {
+          ctx.strokeStyle = 'rgba(234, 179, 8, 0.85)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(base.x, base.y, r * 0.95, r * 0.45, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.strokeStyle = '#5c4636';
         ctx.lineWidth = Math.max(1, r * 0.22);
         ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y); ctx.stroke();
@@ -741,22 +994,24 @@
       const b = sim.blockMap.get(p.blockId);
       const baseHex = getParcelHex(p, pState);
 
-      // Check if flanking a demolished mid-block lot -> apply medianera treatment
       let medianeraColor = null, medianeraSide = null;
-      if (!p.isMidBlock && p.side.length === 1 && demolishedSet.has(`${p.blockId}-${p.side}1`)) {
+      if (!isReal && !p.isMidBlock && p.side.length === 1 && demolishedSet.has(`${p.blockId}-${p.side}1`)) {
         medianeraColor = MEDIANERAS[b.medianera].color;
         if (p.side === 'N' || p.side === 'S') medianeraSide = p.x < b.cx ? 'E' : 'W';
         else medianeraSide = p.z < b.cz ? 'S' : 'N';
       }
 
-      const poly = drawPrism(p.x, p.z, p.w - 0.8, p.d - 0.8, 0.2, p.h, baseHex, basis, sunDir, {
+      const bOpts = {
         hovered: p.id === hoveredParcelId,
         selected: p.id === state.selectedParcelId,
-        highCandidate: p.category !== 'patrimonio' && p.demolitionScore >= 75,
+        highCandidate: p.category !== 'patrimonio' && p.demolitionScore >= 68,
         nightLit: pState?.facesOpen || pState?.isConvertible || p.category === 'consolidado',
         medianeraColor,
         medianeraSide,
-      });
+      };
+      const poly = (isReal && p.pts)
+        ? drawPolygonBuilding(p, baseHex, basis, sunDir, bOpts)
+        : drawPrism(p.x, p.z, p.w - 0.8, p.d - 0.8, 0.2, p.h, baseHex, basis, sunDir, bOpts);
 
       if (poly) {
         let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -795,15 +1050,24 @@
         ctx.fillText(label, pt.x, pt.y);
       };
 
-      // North-South streets (placed along southern and northern edges)
-      for (let i = 0; i <= GRID_COLS; i++) {
-        const sx = startX + i * CELL_PITCH - STREET_WIDTH / 2;
-        drawStreetBadge(NS_STREETS[i], sx, totalD / 2 + 16);
-      }
-      // East-West streets (placed along western edge)
-      for (let j = 0; j <= GRID_ROWS; j++) {
-        const sz = startZ + j * CELL_PITCH - STREET_WIDTH / 2;
-        drawStreetBadge(EW_STREETS[j], -totalW / 2 - 26, sz);
+      if (isReal && state.realStreetLines) {
+        for (const s of state.realStreetLines.ns) {
+          drawStreetBadge(s.name, s.x, 420);
+        }
+        for (const s of state.realStreetLines.ew) {
+          drawStreetBadge(s.name, -585, s.z);
+        }
+      } else {
+        // North-South streets (placed along southern and northern edges)
+        for (let i = 0; i <= GRID_COLS; i++) {
+          const sx = startX + i * CELL_PITCH - STREET_WIDTH / 2;
+          drawStreetBadge(NS_STREETS[i], sx, totalD / 2 + 16);
+        }
+        // East-West streets (placed along western edge)
+        for (let j = 0; j <= GRID_ROWS; j++) {
+          const sz = startZ + j * CELL_PITCH - STREET_WIDTH / 2;
+          drawStreetBadge(EW_STREETS[j], -totalW / 2 - 26, sz);
+        }
       }
     }
 
@@ -864,19 +1128,21 @@
       if (hit) {
         canvas.style.cursor = 'pointer';
         const st = sim.parcelStates.get(hit.id);
-        document.getElementById('tt-street').textContent = hit.streetName;
+        document.getElementById('tt-street').textContent = hit.name ? `${hit.name} (${hit.streetName})` : hit.streetName;
         const catEl = document.getElementById('tt-cat');
+        const aphBadge = hit.aphLevel ? `APH · ${hit.aphLevel}` : 'Patrimonio APH';
         const catMap = {
           candidato: ['Candidato Demolición', 'bg-orange-500/25 text-orange-200 border border-orange-400/30'],
-          patrimonio: ['Patrimonio APH', 'bg-sky-500/25 text-sky-200 border border-sky-400/30'],
+          patrimonio: [aphBadge, 'bg-sky-500/25 text-sky-200 border border-sky-400/30'],
           oficina_vacia: ['Oficina Vacía', 'bg-amber-500/25 text-amber-200 border border-amber-400/30'],
           oficina_activa: ['Oficina Activa', 'bg-white/15 text-white'],
           consolidado: ['Consolidado', 'bg-white/15 text-white'],
         };
         catEl.textContent = catMap[hit.category][0];
         catEl.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${catMap[hit.category][1]}`;
+        const fotTxt = hit.fotRatio != null ? ` · FOT: ${Math.round(hit.fotRatio * 100)}%` : '';
         document.getElementById('tt-meta').innerHTML = `
-          <div>${hit.floors} pisos · Año ${hit.yearBuilt} · Score: <strong class="text-white">${hit.demolitionScore}/100</strong></div>
+          <div>${hit.floors} pisos (${hit.landM2.toLocaleString('es-AR')} m²)${fotTxt} · Score: <strong class="text-white">${hit.demolitionScore}/100</strong></div>
           <div>Valor: <strong class="text-white">USD ${(st?.valueAfterM2 ?? 0).toLocaleString('es-AR')}/m²</strong> ${st?.upliftPercent > 0 ? `<span class="text-emerald-400 font-semibold">+${st.upliftPercent}%</span>` : ''}</div>
         `;
         document.getElementById('tt-hint').textContent =
@@ -1086,6 +1352,30 @@
             <div class="flex justify-between"><span class="text-[var(--foreground)]/85">Pulmones conectados (0°/90°)</span><strong class="font-mono">${m.connectedPulmones} manzanas</strong></div>
           </div>
         </section>
+
+        ${state.dataMode === 'real' && state.realMeta ? `
+          <section class="rounded-xl bg-[var(--background)] border border-emerald-600/30 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-xs text-emerald-700">Patrimonio Real (GCBA + OSM)</h3>
+              <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 font-mono text-[10px] font-semibold">Fase 2</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-2">
+                <div class="text-[10.5px] text-[var(--muted-foreground)]">Árboles censados</div>
+                <div class="font-mono text-sm font-bold">${state.realMeta.treeCount}</div>
+                <div class="text-[10px] text-amber-700 font-semibold">${state.realMeta.monumentalTreeCount} monumentales ★</div>
+              </div>
+              <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-2">
+                <div class="text-[10.5px] text-[var(--muted-foreground)]">Edificios APH</div>
+                <div class="font-mono text-sm font-bold text-sky-700">${state.realMeta.aphCount}</div>
+                <div class="text-[10px] text-[var(--muted-foreground)]">${state.realMeta.buildingCount} parcelas OSM</div>
+              </div>
+            </div>
+            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">
+              Tipas, gomeros, jacarandás, magnolias y palos borrachos añosos destacados con aro dorado de protección.
+            </p>
+          </section>
+        ` : ''}
       `;
 
       el.querySelectorAll('.stage-btn').forEach(btn => {
@@ -1221,12 +1511,19 @@
     const row = (color, text, badge = '') =>
       `<div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm shrink-0 flex items-center justify-center text-[8px] font-bold text-white" style="background:${color}">${badge}</span><span>${text}</span></div>`;
 
-    if (state.overlay === 'potencial') {
+    if (state.overlay === 'aph') {
+      legTitle.textContent = 'Protección Patrimonial (APH)';
+      legItems.innerHTML =
+        row('#1d4ed8', 'Catalogación Integral (GCBA)', '◆') +
+        row('#2563eb', 'Catalogación Estructural (GCBA)', '◆') +
+        row('#0891b2', 'Catalogación Cautelar / APH', '◆') +
+        row('#a8a49d', 'Sin protección patrimonial');
+    } else if (state.overlay === 'potencial') {
       legTitle.textContent = 'Potencial de Demolición';
       legItems.innerHTML =
-        row('#d94420', 'Alto potencial (clic para demoler)', '×') +
+        row('#d94420', 'Alto potencial (FOT bajo + mitad cuadra)', '×') +
         row('#de974e', 'Potencial medio (oficinas bajas)') +
-        row('#668196', 'Patrimonio protegido (APH)') +
+        row('#3b74a6', 'Patrimonio protegido (APH)') +
         row('#aba7a0', 'Consolidado / Torre alta');
     } else if (state.overlay === 'plusvalia') {
       legTitle.textContent = 'Plusvalía USD/m²';
@@ -1246,7 +1543,24 @@
       legItems.innerHTML =
         row('#d94420', 'Marca × = candidato a demoler', '×') +
         row('#5c9152', 'Pulmón rescatado + árboles nativos') +
-        row('#3f7d48', 'Medianera tratada (verde / balcones)');
+        row('#eab308', 'Aro dorado = árbol añoso monumental');
+    }
+
+    // Data source & trees buttons
+    const dsBtn = document.getElementById('btn-data-source');
+    if (dsBtn) {
+      const isR = state.dataMode === 'real';
+      dsBtn.textContent = isR ? 'Datos Reales (GCBA/OSM)' : 'Grilla 50M (Paramétrica)';
+      dsBtn.className = `px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition whitespace-nowrap ${
+        isR ? 'border-emerald-600/40 bg-emerald-600/15 text-emerald-700' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'
+      }`;
+    }
+    const trBtn = document.getElementById('btn-trees-toggle');
+    if (trBtn) {
+      trBtn.classList.toggle('hidden', state.dataMode !== 'real');
+      trBtn.className = `px-2 py-1 rounded-lg border text-[11px] font-semibold whitespace-nowrap transition ${
+        state.showRealTrees ? 'border-emerald-600/35 bg-emerald-600/15 text-emerald-700' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'
+      } ${state.dataMode !== 'real' ? 'hidden' : ''}`;
     }
 
     renderPanel();
@@ -1255,6 +1569,13 @@
   // =========================================================================
   // 7. EVENT WIRING (TOOLBAR, RENDER STUDIO, PITCH MODE)
   // =========================================================================
+  document.getElementById('btn-data-source')?.addEventListener('click', () => {
+    switchDataMode(state.dataMode === 'real' ? 'parametric' : 'real');
+  });
+  document.getElementById('btn-trees-toggle')?.addEventListener('click', () => {
+    state.showRealTrees = !state.showRealTrees;
+    renderUI();
+  });
   document.getElementById('btn-tool-demolish').addEventListener('click', () => { state.toolMode = 'demolish'; renderUI(); });
   document.getElementById('btn-tool-inspect').addEventListener('click', () => { state.toolMode = 'inspect'; renderUI(); });
   document.querySelectorAll('.overlay-btn').forEach(btn => btn.addEventListener('click', () => { state.overlay = btn.dataset.overlay; renderUI(); }));

@@ -77,7 +77,10 @@
           <button data-overlay="plusvalia" class="overlay-btn px-2 py-1 rounded-md font-medium transition text-[var(--muted-foreground)]">Plusvalía</button>
           <button data-overlay="potencial" class="overlay-btn px-2 py-1 rounded-md font-medium transition bg-[var(--card)] shadow text-[var(--foreground)] font-semibold">Potencial</button>
           <button data-overlay="reconversion" class="overlay-btn px-2 py-1 rounded-md font-medium transition text-[var(--muted-foreground)]">Reconversión</button>
+          <button data-overlay="aph" class="overlay-btn px-2 py-1 rounded-md font-medium transition text-[var(--muted-foreground)]">APH</button>
         </div>
+
+        <button id="btn-data-source" title="Alternar entre parcelas reales (GCBA/OSM) y grilla paramétrica" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition whitespace-nowrap border-emerald-600/40 bg-emerald-600/15 text-emerald-700">Datos Reales (GCBA/OSM)</button>
 
         <button id="btn-cam-mode" class="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition whitespace-nowrap border-[var(--border)] bg-[var(--background)]">Caminar 1ª Persona</button>
 
@@ -137,6 +140,9 @@
           <span id="sun-readout" class="font-mono text-[11px] text-[var(--foreground)]/85">Sol BA (-34.6°) · 15:30</span>
           <input id="sun-slider" type="range" min="7" max="19" step="0.5" value="15.5" class="accent-[var(--primary)]">
         </div>
+        <button id="btn-trees-toggle" title="Mostrar/ocultar arbolado censado GCBA y árboles añosos monumentales" class="px-2 py-1 rounded-lg border border-emerald-600/35 bg-emerald-600/15 text-emerald-700 text-[11px] font-semibold whitespace-nowrap">
+          Árboles GCBA
+        </button>
         <button id="btn-reset-cam" title="Restablecer cámara aérea" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--background)] text-[var(--foreground)]/80">
           ↺
         </button>

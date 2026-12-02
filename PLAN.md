@@ -10,7 +10,7 @@ Transformar ~50 manzanas del Microcentro porteño (entre Av. Córdoba/Santa Fe, 
 - Dashboard en tiempo real: Etapabilidad (Año 0 → 10), Plusvalía USD/m², Transferencia de Capacidad Constructiva, Reconversión de oficinas vacías, Isla de Calor y Regla 3-30-300.
 - Recorrido Virtual Street View peatonal (1.65 m) de 10 situaciones con bifurcaciones en 0° y 90° + Pitch Mode + publicación en GitHub Pages.
 
-## Fase 2 — Datos Reales del Microcentro de Buenos Aires (GCBA / OpenStreetMap)
+## Fase 2 — Datos Reales del Microcentro de Buenos Aires (GCBA / OpenStreetMap) (Completado)
 - Ingesta del GeoJSON abierto de Buenos Aires Data (Tejido Urbano, Parcelario, Código Urbanístico) / OSM para reemplazar la grilla paramétrica por parcelas y alturas reales.
 - Capa real de Protección Patrimonial (APH / Catálogo Cautelar, Estructural, Integral) para proteger edificios históricos.
 - Relevamiento y puesta en valor del patrimonio arbóreo preexistente: identificar y proteger los árboles añosos monumentales (tipas, gomeros, jacarandás, magnolias, palos borrachos) que hoy ya existen escondidos en los pulmones de manzana.
