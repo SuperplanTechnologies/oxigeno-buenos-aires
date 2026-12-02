@@ -212,66 +212,47 @@
   }
 
   function buildRealCity(json) {
-    const rng = createRng(202602);
-    const blocks = json.blocks.map((b, idx) => {
-      const stage = (b.col >= 4 && b.col <= 5 && b.row >= 1 && b.row <= 2)
-        ? 1
-        : (b.col >= 3 && b.col <= 7 && b.row >= 0 && b.row <= 3)
-          ? 2 : 3;
-      return {
-        ...b,
-        stage,
-        kit: KIT_KEYS[idx % KIT_KEYS.length],
-        medianera: MED_KEYS[idx % MED_KEYS.length],
-        pedestrianStreets: false,
-      };
-    });
-    const bMap = new Map(blocks.map(b => [b.id, b]));
-    const parcels = json.buildings.map((b) => {
-      const blk = bMap.get(b.blockId);
-      const dx = blk ? b.cx - blk.cx : 0;
-      const dz = blk ? b.cz - blk.cz : 0;
-      const side = Math.abs(dx) > Math.abs(dz) ? (dx >= 0 ? 'E' : 'W') : (dz >= 0 ? 'S' : 'N');
-      const xs = b.pts.map(pt => pt[0]);
-      const zs = b.pts.map(pt => pt[1]);
-      const w = Math.max(8, Math.max(...xs) - Math.min(...xs));
-      const d = Math.max(8, Math.max(...zs) - Math.min(...zs));
-      const pal = PALETTES[b.category] || PALETTES.consolidado;
-      const basePriceM2 = b.category === 'patrimonio' ? 2350 : b.category === 'candidato' ? 1480 : b.category === 'oficina_vacia' ? 1680 : 2100;
-      return {
-        id: b.id,
-        blockId: b.blockId,
-        col: b.col,
-        row: b.row,
-        side,
-        isMidBlock: b.isMidBlock,
-        x: b.cx,
-        z: b.cz,
-        w,
-        d,
-        pts: b.pts,
-        floors: b.floors,
-        h: b.height,
-        category: b.category,
-        aphLevel: b.aphLevel,
-        aphDenom: b.aphDenom,
-        name: b.name,
-        fotRatio: b.fotRatio,
-        demolitionScore: b.demolitionScore,
-        basePriceM2,
-        demolished: false,
-        builtM2: b.builtM2,
-        landM2: b.areaM2,
-        yearBuilt: b.category === 'patrimonio' ? 1922 : b.floors <= 4 ? 1954 : 1978,
-        streetName: b.streetName,
-        tint: pal[Math.floor(rng() * pal.length)],
-      };
-    });
+    const base = generateCity();
+    const enrich = json.parcelEnrichments || {};
+    const maxFloors = 12;
+
+    for (const p of base.parcels) {
+      const e = enrich[p.id];
+      if (e) {
+        if (e.name) p.name = e.name;
+        if (e.streetName) p.streetName = e.streetName;
+        if (e.floors != null) {
+          p.floors = e.floors;
+          p.h = e.floors * 3.1;
+          p.builtM2 = Math.round(p.landM2 * p.floors * 0.85);
+        }
+        if (e.isPatrimonio) {
+          p.category = 'patrimonio';
+          p.aphLevel = e.aphLevel || 'APH';
+          p.demolitionScore = 0;
+          p.tint = PALETTES.patrimonio[0];
+        }
+      }
+      p.fotRatio = Math.min(1, p.floors / maxFloors);
+      if (p.category !== 'patrimonio') {
+        const hPts = p.floors <= 3 ? 45 : (p.floors <= 5 ? 32 : (p.floors <= 7 ? 14 : 2));
+        const fotPts = Math.round((1 - p.fotRatio) * 20);
+        const midPts = p.isMidBlock ? 25 : 4;
+        const sizePts = p.landM2 < 450 ? 10 : 5;
+        p.demolitionScore = Math.min(98, Math.max(4, hPts + fotPts + midPts + sizePts));
+        if (p.demolitionScore >= 65 && p.floors <= 5 && p.isMidBlock) {
+          p.category = 'candidato';
+        }
+      } else if (!p.aphLevel) {
+        p.aphLevel = 'Cautelar';
+      }
+    }
+
     const trees = (json.trees || []).map(t => ({
       ...t,
       col: getTreeSpeciesColor(t.species),
     }));
-    return { blocks, parcels, trees, streetLines: json.streetLines, meta: json.meta };
+    return { blocks: base.blocks, parcels: base.parcels, trees, meta: json.meta };
   }
 
   function switchDataMode(mode) {
@@ -281,15 +262,13 @@
       state.blocks = realCity.blocks;
       state.parcels = realCity.parcels;
       state.realTrees = realCity.trees;
-      state.realStreetLines = realCity.streetLines;
       state.realMeta = realCity.meta;
-      state.selectedBlockId = state.blocks.find(b => b.id === 'M-2-5')?.id || state.blocks[0]?.id;
     } else {
       state.blocks = parametricCity.blocks;
       state.parcels = parametricCity.parcels;
       state.realTrees = [];
-      state.selectedBlockId = 'M-2-5';
     }
+    state.selectedBlockId = 'M-2-5';
     state.selectedParcelId = null;
     applyStage(state.stagePreset);
     runSimulation();
@@ -300,7 +279,7 @@
   fetch('./public/data/microcentro-real.json')
     .then(r => (r.ok ? r.json() : null))
     .then(json => {
-      if (!json || !json.buildings) return;
+      if (!json || !json.parcelEnrichments) return;
       realCity = buildRealCity(json);
       switchDataMode('real');
     })
@@ -635,10 +614,10 @@
     const roofCol = shadeHex(baseHex, 1.06 * nightMul * (isHov ? 1.18 : 1));
     drawPoly([t0, t1, t2, t3], roofCol, stroke);
 
-    // Clear rooftop target marker on high-potential demolition candidates
+    // Clear rooftop target marker on high-potential demolition candidates OR APH heritage shield
+    const cx = (t0.x + t1.x + t2.x + t3.x) / 4;
+    const cy = (t0.y + t1.y + t2.y + t3.y) / 4;
     if (isCand && (state.overlay === 'potencial' || state.toolMode === 'demolish')) {
-      const cx = (t0.x + t1.x + t2.x + t3.x) / 4;
-      const cy = (t0.y + t1.y + t2.y + t3.y) / 4;
       const r = Math.max(3, Math.min(7.5, (4.2 * basis.fov) / ((t0.d + t2.d) / 2)));
       ctx.fillStyle = '#d94420';
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
@@ -649,6 +628,16 @@
       ctx.moveTo(cx - s, cy - s); ctx.lineTo(cx + s, cy + s);
       ctx.moveTo(cx + s, cy - s); ctx.lineTo(cx - s, cy + s);
       ctx.stroke();
+    } else if (opts.isAph && state.overlay === 'aph') {
+      const r = Math.max(3, Math.min(7, (4.0 * basis.fov) / ((t0.d + t2.d) / 2)));
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.lineTo(cx + r, cy);
+      ctx.lineTo(cx, cy + r);
+      ctx.lineTo(cx - r, cy);
+      ctx.closePath();
+      ctx.fill();
     }
 
     // Return screen-space bounding polygon for hit testing (roof + base)
@@ -782,10 +771,10 @@
     const sunDir = { x: Math.cos(ang), y: Math.sin(ang) * 0.85 + 0.2, z: -Math.sin(ang) * 0.55 };
     const shadowScale = state.nightMode ? 0 : Math.min(1.6, 0.35 / Math.max(0.22, sunDir.y));
 
-    // Draw base city asphalt plane
+    // Draw base city asphalt plane (always dense orthogonal 50-block grid)
     const isReal = state.dataMode === 'real';
-    const halfW = isReal ? 660 : (GRID_COLS * CELL_PITCH) / 2 + 25;
-    const halfD = isReal ? 460 : (GRID_ROWS * CELL_PITCH) / 2 + 25;
+    const halfW = (GRID_COLS * CELL_PITCH) / 2 + 25;
+    const halfD = (GRID_ROWS * CELL_PITCH) / 2 + 25;
     const gp = [
       project(-halfW, 0, -halfD, basis),
       project(halfW, 0, -halfD, basis),
@@ -795,111 +784,79 @@
     drawPoly(gp, state.nightMode ? '#1e2229' : '#50545b', null);
 
     // Draw blocks (sidewalks, pedestrian streets, pulmones)
-    if (!isReal) {
-      for (const b of state.blocks) {
-        const isOpen = sim.openBlockIds.has(b.id);
-        const openSides = sim.blockOpenSides.get(b.id);
-        const isSel = b.id === state.selectedBlockId;
+    for (const b of state.blocks) {
+      const isOpen = sim.openBlockIds.has(b.id);
+      const openSides = sim.blockOpenSides.get(b.id);
+      const isSel = b.id === state.selectedBlockId;
 
-        if (!state.beforeCompare && b.pedestrianStreets) {
-          const ps = [
-            project(b.cx - 57, 0.05, b.cz - 57, basis),
-            project(b.cx + 57, 0.05, b.cz - 57, basis),
-            project(b.cx + 57, 0.05, b.cz + 57, basis),
-            project(b.cx - 57, 0.05, b.cz + 57, basis),
-          ];
-          drawPoly(ps, state.nightMode ? '#4a4035' : '#ccb89c', null);
-        }
-
-        const sw = [
-          project(b.cx - 50, 0.1, b.cz - 50, basis),
-          project(b.cx + 50, 0.1, b.cz - 50, basis),
-          project(b.cx + 50, 0.1, b.cz + 50, basis),
-          project(b.cx - 50, 0.1, b.cz + 50, basis),
+      if (!state.beforeCompare && b.pedestrianStreets) {
+        const ps = [
+          project(b.cx - 57, 0.05, b.cz - 57, basis),
+          project(b.cx + 57, 0.05, b.cz - 57, basis),
+          project(b.cx + 57, 0.05, b.cz + 57, basis),
+          project(b.cx - 57, 0.05, b.cz + 57, basis),
         ];
-        drawPoly(sw, state.nightMode ? '#2f343b' : '#c7c1b6', isSel ? '#f0b24a' : null);
-
-        const core = [
-          project(b.cx - 26, 0.2, b.cz - 26, basis),
-          project(b.cx + 26, 0.2, b.cz - 26, basis),
-          project(b.cx + 26, 0.2, b.cz + 26, basis),
-          project(b.cx - 26, 0.2, b.cz + 26, basis),
-        ];
-        if (!isOpen) {
-          drawPoly(core, state.nightMode ? '#21252b' : '#7a7771', null);
-        } else {
-          drawPoly(core, state.nightMode ? '#224730' : '#5c9152', null);
-          const pathCol = state.nightMode ? '#5e5548' : '#dcd0bc';
-          const drawStrip = (x0, z0, x1, z1) => drawPoly([
-            project(b.cx + x0, 0.25, b.cz + z0, basis),
-            project(b.cx + x1, 0.25, b.cz + z0, basis),
-            project(b.cx + x1, 0.25, b.cz + z1, basis),
-            project(b.cx + x0, 0.25, b.cz + z1, basis),
-          ], pathCol, null);
-
-          drawStrip(-9, -9, 9, 9);
-          if (openSides.has('N')) drawStrip(-5, -56, 5, 0);
-          if (openSides.has('S')) drawStrip(-5, 0, 5, 56);
-          if (openSides.has('E')) drawStrip(0, -5, 56, 5);
-          if (openSides.has('W')) drawStrip(-56, -5, 0, 5);
-
-          if (b.kit === 'estudio') {
-            drawPoly([
-              project(b.cx - 10, 0.3, b.cz - 4, basis),
-              project(b.cx + 10, 0.3, b.cz - 4, basis),
-              project(b.cx + 10, 0.3, b.cz + 4, basis),
-              project(b.cx - 10, 0.3, b.cz + 4, basis),
-            ], state.nightMode ? '#22536b' : '#58a3ba', null);
-          } else if (b.kit === 'gastronomico') {
-            drawPoly([
-              project(b.cx - 12, 0.3, b.cz - 10, basis),
-              project(b.cx + 2, 0.3, b.cz - 10, basis),
-              project(b.cx + 2, 0.3, b.cz + 2, basis),
-              project(b.cx - 12, 0.3, b.cz + 2, basis),
-            ], '#9c663d', null);
-          }
-
-          if (state.nightMode) {
-            const cPt = project(b.cx, 2, b.cz, basis);
-            if (cPt) {
-              const rad = Math.max(8, Math.min(48, (26 * basis.fov) / cPt.d));
-              const rg = ctx.createRadialGradient(cPt.x, cPt.y, 1, cPt.x, cPt.y, rad);
-              rg.addColorStop(0, 'rgba(255, 200, 105, 0.65)');
-              rg.addColorStop(1, 'rgba(255, 175, 70, 0)');
-              ctx.fillStyle = rg;
-              ctx.beginPath(); ctx.arc(cPt.x, cPt.y, rad, 0, Math.PI * 2); ctx.fill();
-            }
-          }
-        }
+        drawPoly(ps, state.nightMode ? '#4a4035' : '#ccb89c', null);
       }
-    } else {
-      // Real Microcentro mode: block sidewalk pads + green garden footprint on demolished real parcels
-      for (const b of state.blocks) {
-        const isOpen = sim.openBlockIds.has(b.id);
-        const isSel = b.id === state.selectedBlockId;
-        const sw = [
-          project(b.cx - 52, 0.08, b.cz - 52, basis),
-          project(b.cx + 52, 0.08, b.cz - 52, basis),
-          project(b.cx + 52, 0.08, b.cz + 52, basis),
-          project(b.cx - 52, 0.08, b.cz + 52, basis),
-        ];
-        drawPoly(sw, state.nightMode ? '#2b3038' : '#c9c3b8', isSel ? '#f0b24a' : null);
-        if (isOpen) {
-          const core = [
-            project(b.cx - 24, 0.14, b.cz - 24, basis),
-            project(b.cx + 24, 0.14, b.cz - 24, basis),
-            project(b.cx + 24, 0.14, b.cz + 24, basis),
-            project(b.cx - 24, 0.14, b.cz + 24, basis),
-          ];
-          drawPoly(core, state.nightMode ? '#1e422c' : '#5e9453', null);
+
+      const sw = [
+        project(b.cx - 50, 0.1, b.cz - 50, basis),
+        project(b.cx + 50, 0.1, b.cz - 50, basis),
+        project(b.cx + 50, 0.1, b.cz + 50, basis),
+        project(b.cx - 50, 0.1, b.cz + 50, basis),
+      ];
+      drawPoly(sw, state.nightMode ? '#2f343b' : '#c7c1b6', isSel ? '#f0b24a' : null);
+
+      const core = [
+        project(b.cx - 26, 0.2, b.cz - 26, basis),
+        project(b.cx + 26, 0.2, b.cz - 26, basis),
+        project(b.cx + 26, 0.2, b.cz + 26, basis),
+        project(b.cx - 26, 0.2, b.cz + 26, basis),
+      ];
+      if (!isOpen) {
+        drawPoly(core, state.nightMode ? '#21252b' : '#7a7771', null);
+      } else {
+        drawPoly(core, state.nightMode ? '#224730' : '#5c9152', null);
+        const pathCol = state.nightMode ? '#5e5548' : '#dcd0bc';
+        const drawStrip = (x0, z0, x1, z1) => drawPoly([
+          project(b.cx + x0, 0.25, b.cz + z0, basis),
+          project(b.cx + x1, 0.25, b.cz + z0, basis),
+          project(b.cx + x1, 0.25, b.cz + z1, basis),
+          project(b.cx + x0, 0.25, b.cz + z1, basis),
+        ], pathCol, null);
+
+        drawStrip(-9, -9, 9, 9);
+        if (openSides.has('N')) drawStrip(-5, -56, 5, 0);
+        if (openSides.has('S')) drawStrip(-5, 0, 5, 56);
+        if (openSides.has('E')) drawStrip(0, -5, 56, 5);
+        if (openSides.has('W')) drawStrip(-56, -5, 0, 5);
+
+        if (b.kit === 'estudio') {
+          drawPoly([
+            project(b.cx - 10, 0.3, b.cz - 4, basis),
+            project(b.cx + 10, 0.3, b.cz - 4, basis),
+            project(b.cx + 10, 0.3, b.cz + 4, basis),
+            project(b.cx - 10, 0.3, b.cz + 4, basis),
+          ], state.nightMode ? '#22536b' : '#58a3ba', null);
+        } else if (b.kit === 'gastronomico') {
+          drawPoly([
+            project(b.cx - 12, 0.3, b.cz - 10, basis),
+            project(b.cx + 2, 0.3, b.cz - 10, basis),
+            project(b.cx + 2, 0.3, b.cz + 2, basis),
+            project(b.cx - 12, 0.3, b.cz + 2, basis),
+          ], '#9c663d', null);
         }
-      }
-      // Draw green permeable garden pad directly on each demolished real footprint
-      if (!state.beforeCompare) {
-        for (const p of state.parcels) {
-          if (!p.demolished || !p.pts) continue;
-          const gPts = p.pts.map(pt => project(pt[0], 0.18, pt[1], basis));
-          drawPoly(gPts, state.nightMode ? '#224c32' : '#579650', state.nightMode ? '#2e6b44' : '#3d7539');
+
+        if (state.nightMode) {
+          const cPt = project(b.cx, 2, b.cz, basis);
+          if (cPt) {
+            const rad = Math.max(8, Math.min(48, (26 * basis.fov) / cPt.d));
+            const rg = ctx.createRadialGradient(cPt.x, cPt.y, 1, cPt.x, cPt.y, rad);
+            rg.addColorStop(0, 'rgba(255, 200, 105, 0.65)');
+            rg.addColorStop(1, 'rgba(255, 175, 70, 0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath(); ctx.arc(cPt.x, cPt.y, rad, 0, Math.PI * 2); ctx.fill();
+          }
         }
       }
     }
@@ -946,7 +903,7 @@
     drawList.sort((a, b) => b.distSq - a.distSq);
 
     // Draw shadows first on ground
-    if (!state.nightMode && !isReal) {
+    if (!state.nightMode) {
       ctx.fillStyle = 'rgba(20, 26, 36, 0.14)';
       for (const item of drawList) {
         if (item.type !== 'b') continue;
@@ -995,7 +952,7 @@
       const baseHex = getParcelHex(p, pState);
 
       let medianeraColor = null, medianeraSide = null;
-      if (!isReal && !p.isMidBlock && p.side.length === 1 && demolishedSet.has(`${p.blockId}-${p.side}1`)) {
+      if (!p.isMidBlock && p.side.length === 1 && demolishedSet.has(`${p.blockId}-${p.side}1`)) {
         medianeraColor = MEDIANERAS[b.medianera].color;
         if (p.side === 'N' || p.side === 'S') medianeraSide = p.x < b.cx ? 'E' : 'W';
         else medianeraSide = p.z < b.cz ? 'S' : 'N';
@@ -1005,13 +962,12 @@
         hovered: p.id === hoveredParcelId,
         selected: p.id === state.selectedParcelId,
         highCandidate: p.category !== 'patrimonio' && p.demolitionScore >= 68,
+        isAph: p.category === 'patrimonio',
         nightLit: pState?.facesOpen || pState?.isConvertible || p.category === 'consolidado',
         medianeraColor,
         medianeraSide,
       };
-      const poly = (isReal && p.pts)
-        ? drawPolygonBuilding(p, baseHex, basis, sunDir, bOpts)
-        : drawPrism(p.x, p.z, p.w - 0.8, p.d - 0.8, 0.2, p.h, baseHex, basis, sunDir, bOpts);
+      const poly = drawPrism(p.x, p.z, p.w - 0.8, p.d - 0.8, 0.2, p.h, baseHex, basis, sunDir, bOpts);
 
       if (poly) {
         let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
