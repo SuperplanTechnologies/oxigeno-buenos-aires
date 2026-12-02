@@ -224,6 +224,7 @@
     realMeta: null,
     optimalPassages: [],
     passagesMode: false,
+    expandPlazas: true,
     selectedPassageId: null,
     blocks: parametricCity.blocks,
     parcels: parametricCity.parcels,
@@ -336,17 +337,22 @@
     renderUI();
   }
 
+  function applyOptimalPassagesSelection() {
+    const pSet = new Set();
+    for (const pas of state.optimalPassages) {
+      const ids = (state.expandPlazas && pas.plazaParcelIds) ? pas.plazaParcelIds : pas.parcelIds;
+      for (const pid of ids) pSet.add(pid);
+    }
+    for (const p of state.parcels) {
+      p.demolished = pSet.has(p.id);
+    }
+  }
+
   function toggleOptimalPassages() {
     if (state.dataMode !== 'real' || !state.optimalPassages.length) return;
     state.passagesMode = !state.passagesMode;
     if (state.passagesMode) {
-      const pSet = new Set();
-      for (const pas of state.optimalPassages) {
-        for (const pid of pas.parcelIds) pSet.add(pid);
-      }
-      for (const p of state.parcels) {
-        p.demolished = pSet.has(p.id);
-      }
+      applyOptimalPassagesSelection();
       state.beforeCompare = false;
       state.activeTab = 'inspector';
     } else {
@@ -358,7 +364,7 @@
   }
 
   // Load 100% real GCBA Cadastral Parcels + Manzanas + APH + Arbolado automatically
-  fetch('./public/data/microcentro-gcba.json?v=20261202c')
+  fetch('./public/data/microcentro-gcba.json?v=20261202d')
     .then(r => (r.ok ? r.json() : null))
     .then(json => {
       if (!json || !json.buildings) return;
@@ -1538,30 +1544,48 @@
       });
     } else {
       if (state.dataMode === 'real' && state.passagesMode && state.optimalPassages.length) {
+        const totalArea = state.optimalPassages.reduce((acc, pas) => acc + (state.expandPlazas ? (pas.plazaAreaM2 || pas.passageAreaM2 || 0) : (pas.passageAreaM2 || 0)), 0);
+        const totalParcels = state.optimalPassages.reduce((acc, pas) => acc + (state.expandPlazas ? (pas.plazaParcelCount || pas.parcelCount) : pas.parcelCount), 0);
         el.innerHTML = `
-          <section class="rounded-xl bg-[var(--background)] border border-emerald-600/35 p-3 space-y-2">
+          <section class="rounded-xl bg-[var(--background)] border border-emerald-600/35 p-3 space-y-2.5">
             <div class="flex items-center justify-between">
-              <h3 class="font-bold text-xs text-emerald-700">★ ${state.optimalPassages.length} Pasajes Óptimos Reales</h3>
-              <span class="font-mono text-[10px] text-[var(--muted-foreground)]">Dijkstra · GCBA</span>
+              <h3 class="font-bold text-xs text-emerald-700">★ ${state.optimalPassages.length} Pasajes → Plazas Internas</h3>
+              <span class="font-mono text-[10px] text-emerald-700 font-semibold">${totalArea.toLocaleString('es-AR')} m²</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1 bg-[var(--card)] border border-[var(--border)] rounded-lg p-0.5 text-[11px]">
+              <button id="pas-mode-min" class="py-1 px-2 rounded-md transition ${!state.expandPlazas ? 'bg-emerald-700 text-white font-semibold shadow' : 'text-[var(--muted-foreground)]'}">Pasaje mínimo</button>
+              <button id="pas-mode-plaza" class="py-1 px-2 rounded-md transition ${state.expandPlazas ? 'bg-emerald-700 text-white font-semibold shadow' : 'text-[var(--muted-foreground)]'}">+ Plazas Internas</button>
             </div>
             <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
-              Caminos calle-a-calle (0° y 90°) descubiertos algorítmicamente sobre las <strong>alturas fotogramétricas reales del GCBA</strong> tocando solo baldíos y edificios bajos (≤5 pisos, <strong>0 APH</strong>).
+              ${state.expandPlazas
+                ? `Sumando lotes bajos linderos (≤3 pisos, 0 APH) se liberan <strong>${totalParcels} parcelas (${totalArea.toLocaleString('es-AR')} m²)</strong> convirtiendo pasajes en <strong>plazas internas</strong>.`
+                : `Traza mínima calle-a-calle sobre alturas reales del GCBA (${totalParcels} parcelas, 0 APH).`}
             </p>
             <div class="space-y-1.5">
-              ${state.optimalPassages.map((pas, i) => `
+              ${state.optimalPassages.map((pas, i) => {
+                const pCnt = state.expandPlazas ? (pas.plazaParcelCount || pas.parcelCount) : pas.parcelCount;
+                const pArea = state.expandPlazas ? (pas.plazaAreaM2 || pas.passageAreaM2 || 0) : (pas.passageAreaM2 || 0);
+                const gained = (pas.plazaParcelCount || pas.parcelCount) - pas.parcelCount;
+                return `
                 <button data-pas-id="${pas.id}" class="pas-btn w-full text-left p-2.5 rounded-lg border transition ${state.selectedPassageId === pas.id ? 'bg-[var(--card)] border-amber-500 ring-1 ring-amber-500' : 'bg-[var(--card)] border-[var(--border)] hover:border-emerald-600'}">
                   <div class="flex items-center justify-between gap-1">
                     <strong class="text-[11.5px] text-[var(--foreground)]">${i + 1}. ${pas.streets}</strong>
                     <span class="px-1.5 py-0.5 rounded bg-emerald-600/15 text-emerald-700 font-mono text-[10px] font-bold">${pas.axis}</span>
                   </div>
                   <div class="text-[10.5px] text-[var(--muted-foreground)] mt-0.5">
-                    ${pas.parcelCount} parcelas · ${pas.baldioCount > 0 ? `<strong class="text-emerald-700">${pas.baldioCount} baldío(s)</strong> · ` : ''}máx ${pas.maxFloors} pisos · ${pas.totalBuiltM2.toLocaleString('es-AR')} m²
+                    ${pCnt} parcelas${state.expandPlazas && gained > 0 ? ` <span class="text-emerald-700 font-semibold">(+${gained} plaza)</span>` : ''} · <strong>${pArea.toLocaleString('es-AR')} m²</strong> verdes · máx ${pas.maxFloors}p
                   </div>
-                </button>
-              `).join('')}
+                </button>`;
+              }).join('')}
             </div>
           </section>
         `;
+        document.getElementById('pas-mode-min')?.addEventListener('click', () => {
+          state.expandPlazas = false; applyOptimalPassagesSelection(); runSimulation(); renderUI();
+        });
+        document.getElementById('pas-mode-plaza')?.addEventListener('click', () => {
+          state.expandPlazas = true; applyOptimalPassagesSelection(); runSimulation(); renderUI();
+        });
         el.querySelectorAll('.pas-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const pas = state.optimalPassages.find(x => x.id === btn.dataset.pasId);

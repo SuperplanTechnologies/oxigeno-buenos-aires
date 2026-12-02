@@ -399,19 +399,33 @@ def compute_optimal_passages(blocks, buildings):
             if cost > 75:
                 continue
             chosen = [plist[i] for i in idxs]
+            # Flood-fill expansion: annex adjacent baldíos & low-rise (<=3 floors, non-APH) parcels in the same block -> Plaza Interna!
+            plaza_idxs = set(idxs)
+            queue = list(idxs)
+            while queue:
+                cur = queue.pop(0)
+                for nb in adj.get(cur, []):
+                    if nb not in plaza_idxs and plist[nb]["floors"] <= 3 and plist[nb]["category"] != "patrimonio":
+                        plaza_idxs.add(nb)
+                        queue.append(nb)
+            plaza_chosen = [plist[i] for i in sorted(plaza_idxs)]
             passages.append({
                 "id": f"PAS-{blk['id']}-{s_side}{e_side}",
                 "blockId": blk["id"],
                 "axis": axis,
                 "streets": st_label,
                 "parcelIds": [p["id"] for p in chosen],
+                "plazaParcelIds": [p["id"] for p in plaza_chosen],
                 "parcelCount": len(chosen),
+                "plazaParcelCount": len(plaza_chosen),
                 "baldioCount": sum(1 for p in chosen if p["category"] == "baldio"),
                 "maxFloors": max(p["floors"] for p in chosen),
                 "totalBuiltM2": sum(p["builtM2"] for p in chosen),
+                "passageAreaM2": sum(p["areaM2"] for p in chosen),
+                "plazaAreaM2": sum(p["areaM2"] for p in plaza_chosen),
                 "cost": round(cost, 1),
-                "cx": round(sum(p["cx"] for p in chosen) / len(chosen), 1),
-                "cz": round(sum(p["cz"] for p in chosen) / len(chosen), 1),
+                "cx": round(sum(p["cx"] for p in plaza_chosen) / len(plaza_chosen), 1),
+                "cz": round(sum(p["cz"] for p in plaza_chosen) / len(plaza_chosen), 1),
                 "pathPts": [[p["cx"], p["cz"]] for p in chosen],
             })
 
