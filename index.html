@@ -57,7 +57,10 @@
     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
       <!-- App Mode Switcher -->
       <div class="inline-flex bg-[var(--background)] border border-[var(--border)] rounded-lg p-0.5 text-xs shrink-0">
-        <button id="btn-mode-sim" class="px-2.5 py-1 rounded-md font-semibold transition bg-emerald-700 text-white shadow">
+        <button id="btn-mode-intro" class="px-2.5 py-1 rounded-md font-semibold transition bg-emerald-700 text-white shadow">
+          Intro
+        </button>
+        <button id="btn-mode-sim" class="px-2.5 py-1 rounded-md font-medium transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
           Simulador 3D
         </button>
         <button id="btn-mode-sv" class="px-2.5 py-1 rounded-md font-medium transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
@@ -66,7 +69,7 @@
       </div>
 
       <!-- 3D Simulator Contextual Controls -->
-      <div id="sim-toolbar" class="flex items-center gap-1.5">
+      <div id="sim-toolbar" class="hidden flex items-center gap-1.5">
         <div class="inline-flex bg-[var(--background)] border border-[var(--border)] rounded-lg p-0.5 text-xs">
           <button id="btn-tool-demolish" class="px-2.5 py-1 rounded-md font-medium transition bg-[var(--card)] shadow text-[var(--foreground)] font-semibold">Demoler</button>
           <button id="btn-tool-inspect" class="px-2.5 py-1 rounded-md font-medium transition text-[var(--muted-foreground)]">Inspeccionar</button>
@@ -100,9 +103,74 @@
   </header>
 
   <!-- ======================================================================= -->
+  <!-- VIEW 0: INTRO — PRESENTACIÓN DE 3 PÁGINAS (PÁGINA DE INICIO)            -->
+  <!-- ======================================================================= -->
+  <section id="intro-view" class="flex-1 min-h-0 flex flex-col bg-[var(--background)] overflow-y-auto">
+    <div class="flex-1 flex flex-col justify-center max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 gap-5">
+
+      <!-- Top Progress & Page Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-700/15 text-emerald-700 font-mono text-[11px] font-bold uppercase tracking-wider">Plan Maestro · Biocentro BA</span>
+          <span id="intro-page-counter" class="font-mono text-xs text-[var(--muted-foreground)] font-semibold">Página 1 de 3</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button data-intro-go="0" class="intro-tab px-3 py-1 rounded-full text-xs font-semibold transition bg-emerald-700 text-white">01 · Más Verde</button>
+          <button data-intro-go="1" class="intro-tab px-3 py-1 rounded-full text-xs font-medium transition bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">02 · Pulmones Vivos</button>
+          <button data-intro-go="2" class="intro-tab px-3 py-1 rounded-full text-xs font-medium transition bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">03 · Revive el Barrio</button>
+        </div>
+      </div>
+
+      <!-- 3-Page Presentation Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden bg-[var(--card)] border border-[var(--border)] shadow-xl min-h-[460px]">
+        <!-- Visual Column -->
+        <div class="lg:col-span-6 relative min-h-[260px] lg:min-h-full bg-neutral-900 overflow-hidden">
+          <img id="intro-img" src="./public/renders/02-umbral-calle-florida.jpg" alt="Oxígeno Buenos Aires" class="w-full h-full object-cover transition-all duration-500">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 text-white">
+            <span id="intro-img-tag" class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500 text-neutral-950 font-mono text-[10.5px] font-bold uppercase mb-1.5">Directriz 01</span>
+            <p id="intro-img-caption" class="text-xs text-white/90 font-medium"></p>
+          </div>
+        </div>
+
+        <!-- Editorial Content Column -->
+        <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div>
+              <p id="intro-kicker" class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5"></p>
+              <h2 id="intro-title" class="text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-[var(--foreground)]"></h2>
+            </div>
+
+            <p id="intro-lead" class="text-sm sm:text-[15px] text-[var(--foreground)]/85 leading-relaxed"></p>
+
+            <div id="intro-pillars" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1"></div>
+          </div>
+
+          <!-- Navigation & Direct Action Footer -->
+          <div class="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button id="intro-prev" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:border-[var(--foreground)] transition disabled:opacity-40">← Anterior</button>
+              <button id="intro-next" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">Siguiente →</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="intro-cta-sim" class="px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition shadow-sm">
+                Abrir Simulador 3D
+              </button>
+              <button id="intro-cta-sv" class="px-3.5 py-2 rounded-lg border border-emerald-600/40 bg-emerald-600/10 text-emerald-700 text-xs font-semibold hover:bg-emerald-600/20 transition">
+                Recorrido Street View
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
   <!-- VIEW 1: 3D SIMULATOR (50 MANZANAS)                                      -->
   <!-- ======================================================================= -->
-  <main id="sim-view" class="flex-1 flex flex-col lg:flex-row min-h-0 relative">
+  <main id="sim-view" class="hidden flex-1 flex flex-col lg:flex-row min-h-0 relative">
 
     <!-- 3D VIEWPORT -->
     <div id="viewport-wrap" class="relative flex-1 min-h-[300px] overflow-hidden bg-[var(--content)]">
@@ -331,32 +399,133 @@
   <script src="./js/streetview.js"></script>
   <script>
     (() => {
+      const btnIntro = document.getElementById('btn-mode-intro');
       const btnSim = document.getElementById('btn-mode-sim');
       const btnSv = document.getElementById('btn-mode-sv');
       const simToolbar = document.getElementById('sim-toolbar');
+      const introView = document.getElementById('intro-view');
       const simView = document.getElementById('sim-view');
       const svView = document.getElementById('streetview-view');
       let svInitialized = false;
 
+      // 3-Page Intro Presentation
+      const INTRO_PAGES = [
+        {
+          tag: 'Directriz 01 · Mucho más espacio verde',
+          kicker: 'Del Microcentro al Biocentro',
+          title: 'Crear mucho más espacio verde y devolverle aire a 50 manzanas',
+          lead: 'El Microcentro porteño tiene conectividad única y patrimonio irrepetible, pero hoy es una grilla asfixiada donde el verde más cercano queda a más de 450 metros. Nuestra primera directriz es multiplicar el espacio verde y el suelo permeable mediante cirugía urbana selectiva a mitad de cuadra: preservando cada edificio patrimonial (APH) y revelando los árboles añosos monumentales que ya viven escondidos dentro de las manzanas.',
+          img: './public/renders/02-umbral-calle-florida.jpg',
+          caption: 'Umbral sobre Calle Florida — Cirugía selectiva que abre paso al pulmón verde preservando el patrimonio APH.',
+          pillars: [
+            { val: '-3.5 °C', lbl: 'Menos isla de calor en verano' },
+            { val: '< 60 m', lbl: 'Distancia real al espacio verde' },
+            { val: '62 ★', lbl: 'Árboles añosos monumentales protegidos' },
+          ],
+        },
+        {
+          tag: 'Directriz 02 · Pulmones de manzana compartidos',
+          kicker: 'Una ciudad poética dentro de la ciudad',
+          title: 'Compartir los pulmones de manzana que empiezan a vivir',
+          lead: 'Hoy el interior de cada manzana es un contrafrente privado, oscuro y subutilizado. La segunda directriz es abrir y compartir esos pulmones, conectándolos a 0° y 90° en una red peatonal paralela y continua. Donde antes había medianeras ciegas y galpones, nacen patios gastronómicos, claustros de estudio con espejos de agua, anfiteatros culturales y jardines verticales que transforman el interior de manzana en la fachada más valiosa.',
+          img: './public/renders/03-patio-gastronomico.jpg',
+          caption: 'Patio Gastronómico Porteño — Pulmones compartidos con jacarandás, pérgolas y medianeras verdes.',
+          pillars: [
+            { val: '0° / 90°', lbl: 'Red paralela peatonal continua' },
+            { val: '5 Kits', lbl: 'Gastronomía, Estudio, Cultura, Nativa y Movilidad' },
+            { val: '+Fachada', lbl: 'Medianeras verdes y nuevos balcones al sol' },
+          ],
+        },
+        {
+          tag: 'Directriz 03 · Que reviva todo el barrio',
+          kicker: 'Respirar para volver a habitar',
+          title: 'Que reviva todo el barrio gracias a poder respirar',
+          lead: 'Cuando el barrio vuelve a respirar, revive entero — de día y de noche. Al ganar sol, silencio y vista verde sobre el pulmón, reciclar torres de oficinas vacías en vivienda joven, coliving, academias y hostales se vuelve financieramente viable. La plusvalía capturada impulsa el efecto dominó por etapas (Piloto 4 → Corredor 15 → Red 50) y el Microcentro deja de vaciarse a las 19 hs para vivir seguro hasta medianoche ("Ojos en la calle").',
+          img: './public/renders/10-noche-ojos-en-la-calle.jpg',
+          caption: 'Vida Nocturna (22:00 hs) — Pasajes iluminados, bares abiertos y ventanas residenciales mirando al pulmón.',
+          pillars: [
+            { val: '24 hs', lbl: 'Barrio vivo más allá de las 19 hs' },
+            { val: '+Plusvalía', lbl: 'Autofinanciamiento por efecto dominó' },
+            { val: 'Vivienda', lbl: 'Reconversión real de oficinas vacías' },
+          ],
+        },
+      ];
+
+      let introIdx = 0;
+
+      function renderIntroPage(idx) {
+        introIdx = Math.max(0, Math.min(INTRO_PAGES.length - 1, idx));
+        const pg = INTRO_PAGES[introIdx];
+        document.getElementById('intro-page-counter').textContent = `Página ${introIdx + 1} de ${INTRO_PAGES.length}`;
+        document.getElementById('intro-img').src = pg.img;
+        document.getElementById('intro-img-tag').textContent = pg.tag;
+        document.getElementById('intro-img-caption').textContent = pg.caption;
+        document.getElementById('intro-kicker').textContent = pg.kicker;
+        document.getElementById('intro-title').textContent = pg.title;
+        document.getElementById('intro-lead').textContent = pg.lead;
+
+        document.getElementById('intro-pillars').innerHTML = pg.pillars.map(p => `
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3">
+            <div class="font-mono text-base font-bold text-emerald-700">${p.val}</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] leading-snug mt-0.5">${p.lbl}</div>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('.intro-tab').forEach((btn, i) => {
+          const act = i === introIdx;
+          btn.className = `intro-tab px-3 py-1 rounded-full text-xs transition ${
+            act
+              ? 'font-semibold bg-emerald-700 text-white shadow'
+              : 'font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+          }`;
+        });
+
+        document.getElementById('intro-prev').disabled = introIdx === 0;
+        const nextBtn = document.getElementById('intro-next');
+        nextBtn.textContent = introIdx === INTRO_PAGES.length - 1 ? 'Ir al Simulador 3D →' : 'Siguiente →';
+      }
+
+      document.querySelectorAll('.intro-tab').forEach(btn => {
+        btn.addEventListener('click', () => renderIntroPage(Number(btn.dataset.introGo)));
+      });
+      document.getElementById('intro-prev').addEventListener('click', () => renderIntroPage(introIdx - 1));
+      document.getElementById('intro-next').addEventListener('click', () => {
+        if (introIdx < INTRO_PAGES.length - 1) renderIntroPage(introIdx + 1);
+        else setMode('sim');
+      });
+      document.getElementById('intro-cta-sim').addEventListener('click', () => setMode('sim'));
+      document.getElementById('intro-cta-sv').addEventListener('click', () => setMode('streetview'));
+
+      window.addEventListener('keydown', (e) => {
+        if (introView.classList.contains('hidden')) return;
+        if (e.key === 'ArrowRight' && introIdx < INTRO_PAGES.length - 1) renderIntroPage(introIdx + 1);
+        if (e.key === 'ArrowLeft' && introIdx > 0) renderIntroPage(introIdx - 1);
+      });
+
       function setMode(mode) {
+        const isIntro = mode === 'intro';
+        const isSim = mode === 'sim';
         const isSv = mode === 'streetview';
-        simView.classList.toggle('hidden', isSv);
-        simToolbar.classList.toggle('hidden', isSv);
+
+        introView.classList.toggle('hidden', !isIntro);
+        simView.classList.toggle('hidden', !isSim);
+        simToolbar.classList.toggle('hidden', !isSim);
         svView.classList.toggle('hidden', !isSv);
 
-        btnSim.className = `px-2.5 py-1 rounded-md transition ${
-          !isSv
-            ? 'font-semibold bg-emerald-700 text-white shadow'
-            : 'font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
-        }`;
-        btnSv.className = `px-2.5 py-1 rounded-md transition ${
-          isSv
-            ? 'font-semibold bg-emerald-700 text-white shadow'
-            : 'font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
-        }`;
+        const activeCls = 'px-2.5 py-1 rounded-md font-semibold transition bg-emerald-700 text-white shadow';
+        const idleCls = 'px-2.5 py-1 rounded-md font-medium transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+        btnIntro.className = isIntro ? activeCls : idleCls;
+        btnSim.className = isSim ? activeCls : idleCls;
+        btnSv.className = isSv ? activeCls : idleCls;
+
+        if (!isSim) {
+          window.OxigenoSim?.exitPitch();
+        } else {
+          // Ensure 3D canvas recalculates dimensions now that #sim-view is visible
+          requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        }
 
         if (isSv) {
-          window.OxigenoSim?.exitPitch();
           if (!svInitialized) {
             window.OxigenoStreetView?.init();
             svInitialized = true;
@@ -366,10 +535,13 @@
         }
       }
 
+      btnIntro.addEventListener('click', () => setMode('intro'));
       btnSim.addEventListener('click', () => setMode('sim'));
       btnSv.addEventListener('click', () => setMode('streetview'));
 
       window.OxigenoApp = { setMode };
+      renderIntroPage(0);
+      setMode('intro');
     })();
   </script>
 </body>
