@@ -2,7 +2,7 @@
   publish = "."
 
 [[headers]]
-  for = "/assets/*"
+  for = "/public/renders/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 

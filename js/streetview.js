@@ -1,240 +1,245 @@
 /* ============================================================================
  * Oxígeno, Buenos Aires! — Recorrido Street View Peatonal (10 Situaciones)
- * Interactive branching pedestrian walkthrough with:
- *   - 10 urban situations ("Del Microcentro al Biocentro")
- *   - On-scene directional bifurcation hotspots
- *   - Live Antes (Microcentro Actual) / Después (Biocentro) slider
- *   - Mañana / Atardecer / Noche atmosphere switcher
- *   - Interactive 10-node branching SVG minimap + visited progress
- *   - Direct teleport into the 50-block 3D Simulator
+ * Orden cronológico del día (01 Mañana → 10 Noche) con bifurcaciones:
+ *   01 Mañana Café/Flores          -> ./public/renders/01-manana-cafe-flores.jpg
+ *   02 Umbral Calle Florida        -> ./public/renders/02-umbral-calle-florida.jpg
+ *   03 Patio Gastronómico          -> ./public/renders/03-patio-gastronomico.jpg
+ *   04 Cruce Calle Lavalle 0°      -> ./public/renders/04-cruce-calle-lavalle-0.jpg
+ *   05 Casa Maipú Reconversión     -> ./public/renders/05-casa-maipu-reconversion.jpg
+ *   06 Claustro de Estudio         -> ./public/renders/06-claustro-estudio.jpg
+ *   07 Hub Movilidad Cubierta Verde-> ./public/renders/07-hub-movilidad-cubierta-verde.jpg
+ *   08 Giro 90° Medianeras         -> ./public/renders/08-giro-90-medianeras.jpg
+ *   09 Anfiteatro Cultural         -> ./public/renders/09-anfiteatro-cultural.jpg
+ *   10 Noche "Ojos en la Calle"    -> ./public/renders/10-noche-ojos-en-la-calle.jpg
  * ============================================================================ */
 (() => {
   const SITUATIONS = [
     {
       id: 'S01',
       num: 1,
-      title: 'El Umbral: Acceso desde Av. Corrientes',
-      subtitle: 'Demolición quirúrgica a mitad de cuadra preservando fachada APH',
-      location: 'Av. Corrientes y Florida · Manzana M-4-6',
-      blockId: 'M-4-6',
+      title: '01 · Mañana: Mercado de Café y Flores',
+      subtitle: 'El Biocentro despierta a las 08:30 hs con puestos de flores, café de especialidad y sol rasante',
+      location: 'Viamonte y Florida · Manzana M-2-6',
+      blockId: 'M-2-6',
       kit: 'gastronomico',
-      sceneType: 'umbral',
-      photo: './assets/sv-01-umbral.jpg',
-      defaultAtmo: 'atardecer',
-      tag: 'Acceso',
-      mapPos: [14, 50],
-      metrics: { deltaT: '-2.1 °C', permeable: '68%', plusvalia: '+19%', horario: '07–00 hs' },
-      flora: 'Jacarandá mimosifolia · Helechos nativos',
+      sceneType: 'gastronomico',
+      photo: './public/renders/01-manana-cafe-flores.jpg',
+      defaultAtmo: 'manana',
+      tag: '08:30 hs · Mañana',
+      mapPos: [10, 50],
+      metrics: { deltaT: '-2.2 °C', permeable: '68%', plusvalia: '+26%', horario: '07–21 hs' },
+      flora: 'Jacarandá · Jazmín del país · Puestos de flora nativa',
       narrative:
-        'A metros del ruido de Av. Corrientes, la remoción selectiva de un lote bajo y obsoleto abre un portal sereno entre fachadas patrimoniales protegidas (APH). En diez pasos el asfalto cede lugar a piedra permeable, sombra y frescor.',
+        'A primera hora de la mañana el pulmón de manzana se llena de aromas de café recién molido y puestos de flores porteñas. La luz rasante entra donde antes había un contrafrente oscuro y activa el comercio barrial desde las 7:30 hs.',
       branches: [
-        { to: 'S02', label: 'Pasaje de Medianeras Verdes', dir: '↖', dist: '45 m', pos: { x: 28, y: 74 }, note: 'Corredor arbolado + jardines verticales' },
-        { to: 'S03', label: 'Claustro de Estudio y Academias', dir: '↗', dist: '55 m', pos: { x: 72, y: 74 }, note: 'Espejo de agua + librerías y coworking' },
+        { to: 'S02', label: 'Umbral Calle Florida', dir: '↖', dist: '45 m', pos: { x: 30, y: 74 }, note: 'Transición desde la peatonal hacia el pulmón' },
+        { to: 'S03', label: 'Patio Gastronómico Porteño', dir: '↗', dist: '55 m', pos: { x: 70, y: 74 }, note: 'Pérgolas de madera, bistrós y jacarandás' },
       ],
     },
     {
       id: 'S02',
       num: 2,
-      title: 'Pasaje de Medianeras Verdes',
-      subtitle: 'Contrafrentes ciegos transformados en fachadas vivas y balcones',
-      location: 'Lavalle y Maipú · Manzana M-3-5',
-      blockId: 'M-3-5',
+      title: '02 · Umbral Calle Florida',
+      subtitle: 'Demolición quirúrgica a mitad de cuadra preservando fachadas patrimoniales (APH)',
+      location: 'Florida y Tucumán · Manzana M-2-6',
+      blockId: 'M-2-6',
       kit: 'plaza_nativa',
-      sceneType: 'medianeras',
-      photo: null,
+      sceneType: 'umbral',
+      photo: './public/renders/02-umbral-calle-florida.jpg',
       defaultAtmo: 'manana',
-      tag: 'Pasaje',
-      mapPos: [31, 24],
-      metrics: { deltaT: '-2.8 °C', permeable: '74%', plusvalia: '+24%', horario: '07–23 hs' },
-      flora: 'Tipa blanca · Enredaderas nativas · Pasiflora',
+      tag: '10:00 hs · Umbral',
+      mapPos: [25, 22],
+      metrics: { deltaT: '-2.1 °C', permeable: '66%', plusvalia: '+22%', horario: '07–00 hs' },
+      flora: 'Jacarandá mimosifolia · Helechos nativos',
       narrative:
-        'Las viejas medianeras grises que antes daban la espalda a la ciudad ahora albergan jardines verticales continuos y nuevos balcones abiertos por servidumbre de luz y vista, multiplicando los metros lineales de fachada activa.',
+        'Sobre la tradicional calle Florida, la remoción selectiva de una pieza baja y obsoleta abre un umbral sereno entre edificios patrimoniales protegidos. En diez pasos el tránsito comercial cede lugar a piedra permeable, sombra y frescor.',
       branches: [
-        { to: 'S04', label: 'Patio Gastronómico Porteño', dir: '↖', dist: '60 m', pos: { x: 30, y: 72 }, note: 'Pérgolas de madera, bistrós y jacarandás' },
-        { to: 'S05', label: 'Plaza Nativa Rioplatense', dir: '↗', dist: '50 m', pos: { x: 70, y: 72 }, note: 'Bosque urbano 85% permeable' },
-        { to: 'S01', label: 'Volver al Umbral (Av. Corrientes)', dir: '↙', dist: '45 m', pos: { x: 14, y: 86 }, note: 'Regresar al acceso principal', isBack: true },
+        { to: 'S03', label: 'Patio Gastronómico Porteño', dir: '↗', dist: '48 m', pos: { x: 68, y: 72 }, note: 'Corazón de manzana gastronómico' },
+        { to: 'S04', label: 'Cruce Calle Lavalle 0°', dir: '↖', dist: '60 m', pos: { x: 30, y: 72 }, note: 'Continuidad lineal de la Red Paralela' },
+        { to: 'S01', label: 'Volver a Mañana Café/Flores', dir: '↙', dist: '45 m', pos: { x: 14, y: 86 }, note: 'Inicio del recorrido matutino', isBack: true },
       ],
     },
     {
       id: 'S03',
       num: 3,
-      title: 'Claustro de Estudio y Academias',
-      subtitle: 'Silencio urbano, espejo de agua y oficinas recicladas en aulas',
-      location: 'Viamonte y Esmeralda · Manzana M-2-4',
-      blockId: 'M-2-4',
-      kit: 'estudio',
-      sceneType: 'estudio',
-      photo: null,
+      title: '03 · Patio Gastronómico Porteño',
+      subtitle: 'Mediodía vivo bajo pérgolas de madera, mesas de bistró y jacarandás en flor',
+      location: 'Tucumán y San Martín · Manzana M-2-7',
+      blockId: 'M-2-7',
+      kit: 'gastronomico',
+      sceneType: 'gastronomico',
+      photo: './public/renders/03-patio-gastronomico.jpg',
       defaultAtmo: 'manana',
-      tag: 'Estudio',
-      mapPos: [31, 76],
-      metrics: { deltaT: '-3.1 °C', permeable: '72%', plusvalia: '+22%', horario: '08–22 hs' },
-      flora: 'Tipa blanca · Totora · Cortadera',
+      tag: '12:30 hs · Gastronomía',
+      mapPos: [28, 76],
+      metrics: { deltaT: '-2.9 °C', permeable: '64%', plusvalia: '+31%', horario: '08–01 hs' },
+      flora: 'Jacarandá · Lavandas · Jardín vertical en medianera',
       narrative:
-        'Un pulmón sereno articulado alrededor de un espejo de agua de lluvia recolectada. Las plantas bajas de antiguas oficinas se abren como librerías independientes, salas de lectura y coworking universitario.',
+        'Donde antes existía un galpón de cocheras, el corazón de manzana se convierte en un patio gastronómico arbolado con fachadas activas hacia el interior, elevando la plusvalía de toda la manzana (+31%).',
       branches: [
-        { to: 'S05', label: 'Plaza Nativa Rioplatense', dir: '↖', dist: '52 m', pos: { x: 30, y: 72 }, note: 'Senderos de madera y lapachos' },
-        { to: 'S06', label: 'Anfiteatro y Patio Cultural', dir: '↗', dist: '65 m', pos: { x: 70, y: 72 }, note: 'Gradas acústicas + muralismo porteño' },
-        { to: 'S01', label: 'Volver al Umbral', dir: '↙', dist: '55 m', pos: { x: 14, y: 86 }, note: 'Regresar a Av. Corrientes', isBack: true },
+        { to: 'S04', label: 'Cruce Calle Lavalle 0°', dir: '↖', dist: '52 m', pos: { x: 30, y: 72 }, note: 'Avenida pacificada + conexión 0°' },
+        { to: 'S05', label: 'Casa Maipú · Reconversión', dir: '↗', dist: '65 m', pos: { x: 70, y: 72 }, note: 'Oficinas recicladas en lofts y hostal' },
+        { to: 'S02', label: 'Volver al Umbral Florida', dir: '↙', dist: '48 m', pos: { x: 14, y: 86 }, note: 'Hacia calle Florida', isBack: true },
       ],
     },
     {
       id: 'S04',
       num: 4,
-      title: 'Patio Gastronómico Porteño',
-      subtitle: 'Corazón de manzana vivo con pérgolas, cafés y jacarandás en flor',
-      location: 'Tucumán y San Martín · Manzana M-2-7',
-      blockId: 'M-2-7',
-      kit: 'gastronomico',
-      sceneType: 'gastronomico',
-      photo: null,
-      defaultAtmo: 'atardecer',
-      tag: 'Gastronomía',
-      mapPos: [50, 16],
-      metrics: { deltaT: '-2.9 °C', permeable: '64%', plusvalia: '+31%', horario: '08–01 hs' },
-      flora: 'Jacarandá · Jazmín del país · Lavandas',
+      title: '04 · Cruce Calle Lavalle 0°',
+      subtitle: 'Continuidad peatonal de manzana a manzana a través de calle lateral pacificada',
+      location: 'Lavalle y Maipú · Cruce M-3-5 / M-4-5',
+      blockId: 'M-3-5',
+      kit: 'plaza_nativa',
+      sceneType: 'cruce',
+      photo: './public/renders/04-cruce-calle-lavalle-0.jpg',
+      defaultAtmo: 'manana',
+      tag: '13:30 hs · Red 0°',
+      mapPos: [44, 24],
+      metrics: { deltaT: '-3.0 °C', permeable: '70%', plusvalia: '+29%', horario: '24 hs' },
+      flora: 'Lapacho rosado · Jacarandá · Arbolado lineal',
       narrative:
-        'Donde existía un galpón de cocheras y un contrafrente oscuro, hoy florece un patio gastronómico con pérgolas de madera, mesas bajo jacarandás y locales que disparan la plusvalía de toda la manzana (+31%).',
+        'Al escalar el modelo de 4 a 50 manzanas, los pulmones se encadenan a 0° cruzando calles laterales a nivel con prioridad peatonal y ciclovía integrada, cosiendo una red verde continua dentro del Microcentro.',
       branches: [
-        { to: 'S07', label: 'Cruce de la Red Paralela (0°–90°)', dir: '↑', dist: '48 m', pos: { x: 42, y: 70 }, note: 'Conexión peatonal entre manzanas' },
-        { to: 'S08', label: 'Vivienda Joven y Coliving', dir: '↗', dist: '70 m', pos: { x: 74, y: 74 }, note: 'Torres recicladas con balcones al pulmón' },
-        { to: 'S02', label: 'Volver a Medianeras Verdes', dir: '↙', dist: '60 m', pos: { x: 14, y: 86 }, note: 'Pasaje Lavalle / Maipú', isBack: true },
+        { to: 'S05', label: 'Casa Maipú · Reconversión', dir: '↗', dist: '50 m', pos: { x: 70, y: 72 }, note: 'Lofts y hostales mirando al pulmón' },
+        { to: 'S06', label: 'Claustro de Estudio', dir: '↖', dist: '58 m', pos: { x: 30, y: 72 }, note: 'Espejo de agua, librerías y aulas' },
+        { to: 'S03', label: 'Volver al Patio Gastronómico', dir: '↙', dist: '52 m', pos: { x: 14, y: 86 }, note: 'Hacia Tucumán y San Martín', isBack: true },
       ],
     },
     {
       id: 'S05',
       num: 5,
-      title: 'Plaza Nativa Rioplatense',
-      subtitle: 'Bosque de bolsillo 85% permeable que reduce 3.5 °C la isla de calor',
-      location: 'Suipacha y Tucumán · Manzana M-2-3',
-      blockId: 'M-2-3',
-      kit: 'plaza_nativa',
-      sceneType: 'plaza_nativa',
-      photo: null,
-      defaultAtmo: 'manana',
-      tag: 'Naturaleza',
-      mapPos: [50, 50],
-      metrics: { deltaT: '-3.5 °C', permeable: '85%', plusvalia: '+28%', horario: '24 hs' },
-      flora: 'Lapacho rosado · Jacarandá · Tipa · Ceibo',
+      title: '05 · Casa Maipú: Reconversión en Lofts y Hostal',
+      subtitle: 'Antigua torre de oficinas vacías reciclada con terrazas verdes y balcones al pulmón',
+      location: 'Maipú y Sarmiento · Manzana M-5-5',
+      blockId: 'M-5-5',
+      kit: 'gastronomico',
+      sceneType: 'vivienda',
+      photo: './public/renders/05-casa-maipu-reconversion.jpg',
+      defaultAtmo: 'atardecer',
+      tag: '15:00 hs · Reconversión',
+      mapPos: [48, 76],
+      metrics: { deltaT: '-2.7 °C', permeable: '66%', plusvalia: '+33%', horario: '24 hs' },
+      flora: 'Balcones productivos · Enredaderas · Tipa blanca',
       narrative:
-        'El corazón ecológico del Biocentro: suelo absorbente con jardines de lluvia que retienen escorrentía pluvial, pasarelas elevadas de madera y un dosel nativo que atrae mariposas y aves urbanas al centro porteño.',
+        'Con sol, silencio y vista verde garantizados por el nuevo pulmón interior, reciclar oficinas vacías en vivienda joven, lofts y hostales boutique se vuelve financieramente rentable y repuebla el centro porteño.',
       branches: [
-        { to: 'S07', label: 'Cruce de la Red Paralela (0°–90°)', dir: '↖', dist: '55 m', pos: { x: 32, y: 72 }, note: 'Avenida verde + ciclovía integrada' },
-        { to: 'S06', label: 'Anfiteatro y Patio Cultural', dir: '↗', dist: '58 m', pos: { x: 70, y: 72 }, note: 'Música acústica y muralismo' },
-        { to: 'S02', label: 'Volver a Medianeras Verdes', dir: '↙', dist: '50 m', pos: { x: 14, y: 86 }, note: 'Hacia Lavalle y Maipú', isBack: true },
+        { to: 'S06', label: 'Claustro de Estudio', dir: '↖', dist: '55 m', pos: { x: 30, y: 72 }, note: 'Coworking universitario y espejo de agua' },
+        { to: 'S07', label: 'Hub Movilidad Cubierta Verde', dir: '↗', dist: '72 m', pos: { x: 70, y: 72 }, note: 'E-bikes + parque elevado' },
+        { to: 'S04', label: 'Volver a Cruce Lavalle 0°', dir: '↙', dist: '50 m', pos: { x: 14, y: 86 }, note: 'Hacia Lavalle y Maipú', isBack: true },
       ],
     },
     {
       id: 'S06',
       num: 6,
-      title: 'Anfiteatro y Patio Cultural',
-      subtitle: 'Gradas bajas, muralismo porteño y agenda cultural al atardecer',
-      location: 'Lavalle y Reconquista · Manzana M-3-8',
-      blockId: 'M-3-8',
-      kit: 'cultural',
-      sceneType: 'cultural',
-      photo: null,
+      title: '06 · Claustro de Estudio y Academias',
+      subtitle: 'Silencio urbano, espejo de agua de lluvia, librerías y coworking bajo tipas',
+      location: 'Viamonte y Esmeralda · Manzana M-2-4',
+      blockId: 'M-2-4',
+      kit: 'estudio',
+      sceneType: 'estudio',
+      photo: './public/renders/06-claustro-estudio.jpg',
       defaultAtmo: 'atardecer',
-      tag: 'Cultura',
-      mapPos: [50, 84],
-      metrics: { deltaT: '-2.6 °C', permeable: '62%', plusvalia: '+25%', horario: '10–23 hs' },
-      flora: 'Jacarandá · Santa Rita · Gramíneas',
+      tag: '16:00 hs · Estudio',
+      mapPos: [62, 26],
+      metrics: { deltaT: '-3.1 °C', permeable: '74%', plusvalia: '+24%', horario: '08–22 hs' },
+      flora: 'Tipa blanca · Totora · Cortadera rioplatense',
       narrative:
-        'Una gran medianera intervenida por muralistas porteños funciona como telón de fondo para gradas bajas de madera y ladrillo donde vecinos, estudiantes y turistas comparten música acústica y cine de verano.',
+        'Un claustro contemporáneo alrededor de un espejo de agua que refresca el microclima. Las plantas bajas recicladas albergan librerías independientes, salas de lectura y academias abiertas al jardín.',
       branches: [
-        { to: 'S08', label: 'Vivienda Joven y Coliving', dir: '↖', dist: '62 m', pos: { x: 32, y: 72 }, note: 'Reciclaje residencial de oficinas vacías' },
-        { to: 'S09', label: 'Hub de Movilidad + Cubierta Verde', dir: '↗', dist: '75 m', pos: { x: 72, y: 72 }, note: 'Bicicletero eléctrico + terraza parque' },
-        { to: 'S03', label: 'Volver al Claustro de Estudio', dir: '↙', dist: '65 m', pos: { x: 14, y: 86 }, note: 'Hacia Viamonte y Esmeralda', isBack: true },
+        { to: 'S07', label: 'Hub Movilidad Cubierta Verde', dir: '↖', dist: '64 m', pos: { x: 30, y: 72 }, note: 'Intercambio multimodal + terraza verde' },
+        { to: 'S08', label: 'Giro 90° · Medianeras Verdes', dir: '↗', dist: '56 m', pos: { x: 70, y: 72 }, note: 'Quiebre perpendicular de la red peatonal' },
+        { to: 'S05', label: 'Volver a Casa Maipú', dir: '↙', dist: '55 m', pos: { x: 14, y: 86 }, note: 'Hacia Maipú y Sarmiento', isBack: true },
       ],
     },
     {
       id: 'S07',
       num: 7,
-      title: 'Cruce de la Red Paralela (0° y 90°)',
-      subtitle: 'Continuidad peatonal de manzana a manzana a través de calle pacificada',
-      location: 'Florida y Tucumán · Cruce M-2-6 / M-3-6',
-      blockId: 'M-3-6',
-      kit: 'plaza_nativa',
-      sceneType: 'cruce',
-      photo: null,
-      defaultAtmo: 'manana',
-      tag: 'Red 0°–90°',
-      mapPos: [70, 30],
-      metrics: { deltaT: '-3.0 °C', permeable: '70%', plusvalia: '+29%', horario: '24 hs' },
-      flora: 'Lapacho · Jacarandá · Arbolado lineal',
+      title: '07 · Hub de Movilidad + Cubierta Verde',
+      subtitle: 'Estacionamiento subterráneo y e-bikes coronados por una plaza verde elevada',
+      location: 'Av. 9 de Julio y C. Pellegrini · Manzana M-3-1',
+      blockId: 'M-3-1',
+      kit: 'movilidad',
+      sceneType: 'movilidad',
+      photo: './public/renders/07-hub-movilidad-cubierta-verde.jpg',
+      defaultAtmo: 'atardecer',
+      tag: '17:15 hs · Movilidad',
+      mapPos: [68, 74],
+      metrics: { deltaT: '-2.5 °C', permeable: '62%', plusvalia: '+21%', horario: '24 hs' },
+      flora: 'Cubierta verde nativa · Jacarandá · Gramíneas',
       narrative:
-        'Al escalar el modelo de 4 a 50 manzanas, los pulmones dejan de ser islas sueltas: se conectan a 0° y 90° mediante calles pacificadas a nivel, creando una ciudad poética y caminable dentro de la ciudad.',
+        'En el borde del polígono, un hub de movilidad absorbe vehículos en subsuelo y ofrece carga de bicicletas eléctricas bajo una cubierta verde transitable que extiende el parque por encima del nivel calle.',
       branches: [
-        { to: 'S09', label: 'Hub de Movilidad + Cubierta Verde', dir: '↖', dist: '80 m', pos: { x: 30, y: 72 }, note: 'Intercambio multimodal en borde Oeste' },
-        { to: 'S10', label: 'Vida Nocturna: "Ojos en la Calle"', dir: '↗', dist: '55 m', pos: { x: 72, y: 72 }, note: 'El Biocentro iluminado a las 22:00 hs' },
-        { to: 'S04', label: 'Volver al Patio Gastronómico', dir: '↙', dist: '48 m', pos: { x: 14, y: 86 }, note: 'Hacia Tucumán y San Martín', isBack: true },
+        { to: 'S08', label: 'Giro 90° · Medianeras Verdes', dir: '↖', dist: '60 m', pos: { x: 30, y: 72 }, note: 'Pasaje transversal arbolado' },
+        { to: 'S09', label: 'Anfiteatro y Patio Cultural', dir: '↗', dist: '68 m', pos: { x: 70, y: 72 }, note: 'Gradas acústicas y muralismo porteño' },
+        { to: 'S06', label: 'Volver al Claustro de Estudio', dir: '↙', dist: '64 m', pos: { x: 14, y: 86 }, note: 'Hacia Viamonte y Esmeralda', isBack: true },
       ],
     },
     {
       id: 'S08',
       num: 8,
-      title: 'Vivienda Joven y Coliving sobre Pulmón',
-      subtitle: 'Torre de oficinas de los años 70 reciclada con terrazas verdes escalonadas',
-      location: 'Esmeralda y Sarmiento · Manzana M-5-4',
-      blockId: 'M-5-4',
-      kit: 'gastronomico',
-      sceneType: 'vivienda',
-      photo: './assets/sv-08-vivienda-joven.jpg',
+      title: '08 · Giro 90°: Pasaje de Medianeras Verdes',
+      subtitle: 'Conexión perpendicular a 90° entre medianeras vegetadas y nuevos balcones',
+      location: 'Esmeralda y Tucumán · Manzana M-2-4',
+      blockId: 'M-2-4',
+      kit: 'plaza_nativa',
+      sceneType: 'medianeras',
+      photo: './public/renders/08-giro-90-medianeras.jpg',
       defaultAtmo: 'atardecer',
-      tag: 'Reconversión',
-      mapPos: [70, 68],
-      metrics: { deltaT: '-2.7 °C', permeable: '66%', plusvalia: '+33%', horario: '24 hs' },
-      flora: 'Balcones productivos · Jazmín · Tipa',
+      tag: '18:30 hs · Giro 90°',
+      mapPos: [80, 26],
+      metrics: { deltaT: '-3.4 °C', permeable: '78%', plusvalia: '+28%', horario: '24 hs' },
+      flora: 'Jardines verticales · Pasiflora · Lapacho · Tipa',
       narrative:
-        'Con la vista y el sol garantizados por el nuevo pulmón verde, reciclar torres de oficinas vacías en viviendas jóvenes, coliving y hoteles boutique se vuelve financieramente viable y repuebla el Microcentro.',
+        'Al girar 90° dentro de la manzana, la red paralela revela su escala poética: antiguas medianeras ciegas cubiertas de vegetación nativa y balcones abiertos por servidumbre de luz encuadran la luz dorada del atardecer.',
       branches: [
-        { to: 'S10', label: 'Vida Nocturna: "Ojos en la Calle"', dir: '↑', dist: '50 m', pos: { x: 52, y: 72 }, note: 'Ventanas encendidas + pasaje nocturno' },
-        { to: 'S04', label: 'Ir al Patio Gastronómico', dir: '↖', dist: '70 m', pos: { x: 24, y: 76 }, note: 'Bajar a cafés y pérgolas' },
-        { to: 'S06', label: 'Volver al Patio Cultural', dir: '↙', dist: '62 m', pos: { x: 14, y: 86 }, note: 'Hacia Lavalle y Reconquista', isBack: true },
+        { to: 'S09', label: 'Anfiteatro y Patio Cultural', dir: '↖', dist: '54 m', pos: { x: 32, y: 72 }, note: 'Música acústica y arte al caer el sol' },
+        { to: 'S10', label: 'Noche: "Ojos en la Calle"', dir: '↗', dist: '62 m', pos: { x: 70, y: 72 }, note: 'El Biocentro iluminado a las 22:00 hs' },
+        { to: 'S07', label: 'Volver al Hub de Movilidad', dir: '↙', dist: '60 m', pos: { x: 14, y: 86 }, note: 'Hacia Av. 9 de Julio', isBack: true },
       ],
     },
     {
       id: 'S09',
       num: 9,
-      title: 'Hub de Movilidad + Cubierta Verde',
-      subtitle: 'Estacionamiento subterráneo y e-bikes coronados por una plaza elevada',
-      location: 'Av. 9 de Julio y C. Pellegrini · Manzana M-3-1',
-      blockId: 'M-3-1',
-      kit: 'movilidad',
-      sceneType: 'movilidad',
-      photo: null,
-      defaultAtmo: 'manana',
-      tag: 'Movilidad',
-      mapPos: [84, 24],
-      metrics: { deltaT: '-2.4 °C', permeable: '60%', plusvalia: '+21%', horario: '24 hs' },
-      flora: 'Cubierta verde nativa · Jacarandá · Gramíneas',
+      title: '09 · Anfiteatro y Patio Cultural',
+      subtitle: 'Gradas bajas de madera y ladrillo, muralismo porteño y música acústica al atardecer',
+      location: 'Lavalle y Reconquista · Manzana M-3-8',
+      blockId: 'M-3-8',
+      kit: 'cultural',
+      sceneType: 'cultural',
+      photo: './public/renders/09-anfiteatro-cultural.jpg',
+      defaultAtmo: 'atardecer',
+      tag: '19:45 hs · Cultura',
+      mapPos: [82, 74],
+      metrics: { deltaT: '-2.8 °C', permeable: '65%', plusvalia: '+27%', horario: '10–23 hs' },
+      flora: 'Jacarandá · Santa Rita · Gramíneas nativas',
       narrative:
-        'En el borde del polígono, un hub multimodal absorbe autos en subsuelo y ofrece recarga de bicicletas eléctricas bajo una estructura de listones de madera coronada por un parque elevado conectado al pulmón.',
+        'Cuando el Microcentro tradicional se vaciaba a las 19 hs, el Biocentro cobra vida en sus patios culturales: gradas íntimas, murales botánicos en medianeras y programación acústica abierta al barrio.',
       branches: [
-        { to: 'S10', label: 'Vida Nocturna: "Ojos en la Calle"', dir: '↗', dist: '68 m', pos: { x: 68, y: 72 }, note: 'Cierre nocturno del recorrido' },
-        { to: 'S01', label: 'Volver al Umbral (Av. Corrientes)', dir: '↺', dist: '120 m', pos: { x: 30, y: 74 }, note: 'Recorrer otra rama desde el inicio' },
+        { to: 'S10', label: 'Noche: "Ojos en la Calle"', dir: '↑', dist: '48 m', pos: { x: 52, y: 72 }, note: 'Cierre nocturno iluminado (22:00 hs)' },
+        { to: 'S03', label: 'Volver al Patio Gastronómico', dir: '↖', dist: '75 m', pos: { x: 24, y: 76 }, note: 'Cenar bajo las pérgolas' },
+        { to: 'S08', label: 'Volver a Giro 90° Medianeras', dir: '↙', dist: '54 m', pos: { x: 14, y: 86 }, note: 'Hacia Esmeralda y Tucumán', isBack: true },
       ],
     },
     {
       id: 'S10',
       num: 10,
-      title: 'Vida Nocturna: "Ojos en la Calle" (22:00 hs)',
-      subtitle: 'El Microcentro deja de morir a las 19 hs: pasajes cálidos y seguros',
+      title: '10 · Noche: "Ojos en la Calle" (22:00 hs)',
+      subtitle: 'Pasajes cálidamente iluminados, bares abiertos y ventanas residenciales hasta medianoche',
       location: 'San Martín y Lavalle · Manzana M-3-7',
       blockId: 'M-3-7',
       kit: 'gastronomico',
       sceneType: 'noche',
-      photo: null,
+      photo: './public/renders/10-noche-ojos-en-la-calle.jpg',
       defaultAtmo: 'noche',
-      tag: 'Noche 22h',
-      mapPos: [88, 62],
-      metrics: { deltaT: '-3.2 °C', permeable: '71%', plusvalia: '+34%', horario: 'Hasta 02 hs' },
+      tag: '22:00 hs · Noche',
+      mapPos: [92, 50],
+      metrics: { deltaT: '-3.5 °C', permeable: '71%', plusvalia: '+34%', horario: 'Hasta 02 hs' },
       flora: 'Jacarandás iluminados · Medianera verde con luz rasante',
       narrative:
-        'A las diez de la noche el Biocentro respira: guirnaldas cálidas entre jacarandás, bares y librerías abiertas, y cientos de ventanas residenciales iluminadas sobre el pulmón generan seguridad natural ("ojos en la calle").',
+        'A las diez de la noche el Biocentro respira: guirnaldas cálidas entre jacarandás, librerías y bistrós abiertos, y cientos de ventanas residenciales iluminadas sobre el pulmón generan seguridad natural ("ojos en la calle").',
       branches: [
-        { to: 'S01', label: 'Reiniciar recorrido desde El Umbral', dir: '↺', dist: 'Inicio', pos: { x: 32, y: 74 }, note: 'Explorar nuevas bifurcaciones' },
-        { to: 'S04', label: 'Ver Patio Gastronómico de día', dir: '↗', dist: '42 m', pos: { x: 70, y: 74 }, note: 'Contraste diurno del corazón de manzana' },
+        { to: 'S01', label: 'Reiniciar el día · Mañana Café/Flores', dir: '↺', dist: '08:30 hs', pos: { x: 32, y: 74 }, note: 'Volver al amanecer del recorrido' },
+        { to: 'S03', label: 'Ver Patio Gastronómico de día', dir: '↗', dist: '42 m', pos: { x: 70, y: 74 }, note: 'Contraste diurno del corazón de manzana' },
       ],
     },
   ];
@@ -242,7 +247,7 @@
   const svState = {
     currentId: 'S01',
     visited: new Set(['S01']),
-    atmo: 'atardecer',
+    atmo: 'manana',
     comparePct: 0, // 0 = 100% Biocentro (Después), 50 = split, 100 = 100% Antes
     panX: 0,
     isDragging: false,
@@ -296,11 +301,10 @@
       beforeCanvas.height = h;
     }
 
-    // 1. Render "Después" (Biocentro): photorealistic photo if available, else procedural architectural render
+    // 1. Render "Después" (Biocentro): definitive photorealistic render
     const ctxAfter = afterCanvas.getContext('2d');
     const photoImg = sit.photo ? loadPhoto(sit.photo, drawScene) : null;
     if (photoImg) {
-      // Draw cover-fitted with subtle pan parallax
       const imgRatio = photoImg.naturalWidth / photoImg.naturalHeight;
       const canRatio = w / h;
       let drawW, drawH;
@@ -318,13 +322,18 @@
       ctxAfter.clearRect(0, 0, w, h);
       ctxAfter.drawImage(photoImg, ox, oy, drawW, drawH);
 
-      // Subtle atmospheric grading if user switches atmosphere on photo
-      if (svState.atmo === 'noche') {
-        ctxAfter.fillStyle = 'rgba(12, 24, 52, 0.56)';
-        ctxAfter.fillRect(0, 0, w, h);
-      } else if (svState.atmo === 'manana') {
-        ctxAfter.fillStyle = 'rgba(225, 244, 255, 0.12)';
-        ctxAfter.fillRect(0, 0, w, h);
+      // Only grade photo if user explicitly picks a different atmosphere from its natural lighting
+      if (svState.atmo !== sit.defaultAtmo) {
+        if (svState.atmo === 'noche') {
+          ctxAfter.fillStyle = 'rgba(10, 22, 48, 0.52)';
+          ctxAfter.fillRect(0, 0, w, h);
+        } else if (svState.atmo === 'atardecer') {
+          ctxAfter.fillStyle = 'rgba(255, 168, 88, 0.16)';
+          ctxAfter.fillRect(0, 0, w, h);
+        } else if (svState.atmo === 'manana') {
+          ctxAfter.fillStyle = 'rgba(215, 240, 255, 0.14)';
+          ctxAfter.fillRect(0, 0, w, h);
+        }
       }
     } else if (window.OxigenoRenderer) {
       window.OxigenoRenderer.renderToCanvas(afterCanvas, sit.sceneType, {
@@ -364,7 +373,12 @@
     svState.atmo = sit.defaultAtmo;
     svState.panX = 0;
 
-    // Brief smooth transition flash
+    // Preload connected branch photos for instant transitions
+    sit.branches.forEach(br => {
+      const target = getSit(br.to);
+      if (target.photo) loadPhoto(target.photo, () => {});
+    });
+
     const stage = document.getElementById('sv-stage');
     if (stage) {
       stage.classList.add('sv-transitioning');
@@ -379,7 +393,6 @@
     if (!svg) return;
     const cur = getSit(svState.currentId);
 
-    // Collect unique undirected edges for clean graph rendering
     const edgeSet = new Set();
     const edges = [];
     SITUATIONS.forEach(s => {
@@ -410,7 +423,7 @@
           ${isCur ? `<circle cx="${s.mapPos[0]}" cy="${s.mapPos[1]}" r="7.5" fill="rgba(16,185,129,0.24)" />` : ''}
           <circle cx="${s.mapPos[0]}" cy="${s.mapPos[1]}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="0.9" />
           <text x="${s.mapPos[0]}" y="${s.mapPos[1] + 1.1}" text-anchor="middle" font-size="3.1" font-weight="700" fill="#ffffff" pointer-events="none">${s.num}</text>
-          <title>${s.id}: ${s.title}</title>
+          <title>${s.title}</title>
         </g>
       `;
     }).join('');
@@ -424,22 +437,19 @@
   function renderStreetViewUI() {
     const sit = getSit(svState.currentId);
 
-    // Top-left situation badge
     document.getElementById('sv-badge-num').textContent = `${sit.id} · ${sit.num}/10`;
     document.getElementById('sv-badge-tag').textContent = sit.tag;
     document.getElementById('sv-badge-photo').classList.toggle('hidden', !sit.photo);
     document.getElementById('sv-title').textContent = sit.title;
     document.getElementById('sv-location').textContent = sit.location;
 
-    // Atmosphere buttons
     document.querySelectorAll('.sv-atmo-btn').forEach(btn => {
       const act = btn.dataset.svAtmo === svState.atmo;
       btn.className = `sv-atmo-btn px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${act ? 'bg-emerald-600 text-white shadow' : 'text-white/80 hover:text-white'}`;
     });
 
-    // On-scene bifurcation hotspots
     const hotspotsWrap = document.getElementById('sv-hotspots');
-    hotspotsWrap.innerHTML = sit.branches.map((br, idx) => {
+    hotspotsWrap.innerHTML = sit.branches.map((br) => {
       const target = getSit(br.to);
       return `
         <button data-sv-go="${br.to}" style="left:${br.pos.x}%; top:${br.pos.y}%;"
@@ -464,7 +474,6 @@
       });
     });
 
-    // Right sidebar dossier
     document.getElementById('sv-progress-txt').textContent = `${svState.visited.size}/10 exploradas`;
     document.getElementById('sv-progress-bar').style.width = `${(svState.visited.size / SITUATIONS.length) * 100}%`;
 
@@ -544,7 +553,6 @@
       window.OxigenoSim?.focusBlock(sit.blockId, { stage: 3, kit: sit.kit, night: svState.atmo === 'noche', peatonal: true });
     });
 
-    // Quick-jump situation pills at bottom of stage
     const strip = document.getElementById('sv-strip');
     if (strip) {
       strip.innerHTML = SITUATIONS.map(s => {
@@ -573,7 +581,6 @@
     const stage = document.getElementById('sv-stage');
     if (!stage) return;
 
-    // Horizontal drag pan
     stage.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button') || e.target.closest('input')) return;
       svState.isDragging = true;
@@ -591,7 +598,6 @@
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
 
-    // Atmosphere buttons
     document.querySelectorAll('.sv-atmo-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         svState.atmo = btn.dataset.svAtmo;
@@ -600,7 +606,6 @@
       });
     });
 
-    // Before / After compare slider
     const cmpSlider = document.getElementById('sv-compare-slider');
     const cmpToggle = document.getElementById('sv-compare-toggle');
     if (cmpSlider) {
@@ -618,7 +623,6 @@
       });
     }
 
-    // Keyboard shortcuts when Street View is active
     window.addEventListener('keydown', (e) => {
       const svRoot = document.getElementById('streetview-view');
       if (!svRoot || svRoot.classList.contains('hidden')) return;
@@ -638,6 +642,10 @@
       const svRoot = document.getElementById('streetview-view');
       if (svRoot && !svRoot.classList.contains('hidden')) drawScene();
     });
+
+    // Preload S02 & S03 in background
+    loadPhoto(getSit('S02').photo, () => {});
+    loadPhoto(getSit('S03').photo, () => {});
 
     renderStreetViewUI();
     drawScene();

@@ -11,11 +11,24 @@
   const NS_STREETS = ['Av. 9 de Julio','C. Pellegrini','Suipacha','Esmeralda','Maipú','Florida','San Martín','Reconquista','25 de Mayo','L. N. Alem','Av. Madero'];
   const EW_STREETS = ['Av. Córdoba','Viamonte','Tucumán','Lavalle','Av. Corrientes','Sarmiento'];
 
+  const PHOTO_RENDERS = {
+    gastronomico: './public/renders/03-patio-gastronomico.jpg',
+    estudio: './public/renders/06-claustro-estudio.jpg',
+    cultural: './public/renders/09-anfiteatro-cultural.jpg',
+    plaza_nativa: './public/renders/08-giro-90-medianeras.jpg',
+    movilidad: './public/renders/07-hub-movilidad-cubierta-verde.jpg',
+    noche: './public/renders/10-noche-ojos-en-la-calle.jpg',
+    manana: './public/renders/01-manana-cafe-flores.jpg',
+  };
+
   function getRenderUrl(kitKey, atmoKey = 'atardecer') {
+    if (atmoKey === 'noche') return PHOTO_RENDERS.noche;
+    if (atmoKey === 'manana' && kitKey === 'gastronomico') return PHOTO_RENDERS.manana;
+    if (PHOTO_RENDERS[kitKey]) return PHOTO_RENDERS[kitKey];
     if (window.OxigenoRenderer) {
       return window.OxigenoRenderer.getStudioRenderUrl(kitKey, atmoKey);
     }
-    return './assets/sv-01-umbral.jpg';
+    return PHOTO_RENDERS.gastronomico;
   }
 
   const KITS = {
