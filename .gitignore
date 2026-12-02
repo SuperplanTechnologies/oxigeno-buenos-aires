@@ -1,6 +1,8 @@
-# Local raw source renders & intermediate OSM downloads
+# Local raw source renders & intermediate OSM/GCBA downloads
 assets/
 OxigenoBA/
 scripts/osm_microcentro_raw.json
+scripts/cache/
+
 
 

@@ -222,6 +222,9 @@
     realTrees: [],
     realStreetLines: null,
     realMeta: null,
+    optimalPassages: [],
+    passagesMode: false,
+    selectedPassageId: null,
     blocks: parametricCity.blocks,
     parcels: parametricCity.parcels,
     stagePreset: 1,
@@ -266,8 +269,8 @@
       const zs = b.pts.map(pt => pt[1]);
       const w = Math.max(6, Math.max(...xs) - Math.min(...xs));
       const d = Math.max(6, Math.max(...zs) - Math.min(...zs));
-      const pal = PALETTES[b.category] || PALETTES.consolidado;
-      const basePriceM2 = b.category === 'patrimonio' ? 2450 : b.category === 'candidato' ? 1450 : b.category === 'oficina_vacia' ? 1680 : 2150;
+      const pal = PALETTES[b.category] || (b.category === 'baldio' ? ['#a3b18a'] : b.category === 'medio' ? ['#b8b0a4'] : PALETTES.consolidado);
+      const basePriceM2 = b.category === 'patrimonio' ? 2450 : (b.category === 'candidato' || b.category === 'baldio') ? 1450 : b.category === 'medio' ? 1780 : 2150;
       return {
         id: b.id,
         smp: b.smp,
@@ -283,6 +286,7 @@
         pts: b.pts,
         floors: b.floors,
         h: b.h,
+        realHeightM: b.realHeightM ?? b.h,
         category: b.category,
         aphLevel: b.aphLevel,
         name: b.name,
@@ -302,28 +306,53 @@
       ...t,
       col: getTreeSpeciesColor(t.species),
     }));
-    return { blocks, parcels, trees, streetLines: json.streetLines, meta: json.meta };
+    return { blocks, parcels, trees, streetLines: json.streetLines, meta: json.meta, optimalPassages: json.optimalPassages || [] };
   }
 
   function switchDataMode(mode) {
     if (mode === 'real' && !realCity) return;
     state.dataMode = mode;
+    state.passagesMode = false;
+    state.selectedPassageId = null;
     if (mode === 'real') {
       state.blocks = realCity.blocks;
       state.parcels = realCity.parcels;
       state.realTrees = realCity.trees;
       state.realStreetLines = realCity.streetLines;
       state.realMeta = realCity.meta;
+      state.optimalPassages = realCity.optimalPassages;
       state.selectedBlockId = state.blocks[Math.floor(state.blocks.length / 2)]?.id || state.blocks[0]?.id;
     } else {
       state.blocks = parametricCity.blocks;
       state.parcels = parametricCity.parcels;
       state.realTrees = [];
       state.realStreetLines = null;
+      state.optimalPassages = [];
       state.selectedBlockId = 'M-2-5';
     }
     state.selectedParcelId = null;
     applyStage(state.stagePreset);
+    runSimulation();
+    renderUI();
+  }
+
+  function toggleOptimalPassages() {
+    if (state.dataMode !== 'real' || !state.optimalPassages.length) return;
+    state.passagesMode = !state.passagesMode;
+    if (state.passagesMode) {
+      const pSet = new Set();
+      for (const pas of state.optimalPassages) {
+        for (const pid of pas.parcelIds) pSet.add(pid);
+      }
+      for (const p of state.parcels) {
+        p.demolished = pSet.has(p.id);
+      }
+      state.beforeCompare = false;
+      state.activeTab = 'inspector';
+    } else {
+      state.selectedPassageId = null;
+      applyStage(state.stagePreset);
+    }
     runSimulation();
     renderUI();
   }
@@ -584,8 +613,9 @@
     }
     if (state.overlay === 'potencial') {
       if (p.category === 'patrimonio') return '#3b74a6';
-      if (p.demolitionScore >= 68) return '#cf5936';
-      if (p.demolitionScore >= 48) return '#de974e';
+      if (p.category === 'baldio') return '#22c55e';
+      if (p.demolitionScore >= 66) return '#cf5936';
+      if (p.demolitionScore >= 42) return '#de974e';
       return '#aba7a0';
     }
     if (state.overlay === 'reconversion') {
@@ -1127,6 +1157,37 @@
         ctx.fillText(label, pt.x, pt.y);
       };
 
+      // Draw glowing emerald route lines for algorithmically discovered Optimal Passages
+      if (isReal && state.passagesMode && state.optimalPassages.length) {
+        for (const pas of state.optimalPassages) {
+          const isSelPas = pas.id === state.selectedPassageId;
+          const pts = pas.pathPts.map(pt => project(pt[0], 1.5, pt[1], basis)).filter(Boolean);
+          if (pts.length >= 2) {
+            ctx.strokeStyle = isSelPas ? '#facc15' : '#10b981';
+            ctx.lineWidth = isSelPas ? 5 : 3.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+            ctx.stroke();
+          }
+          const mid = project(pas.cx, 10, pas.cz, basis);
+          if (mid && mid.x > 0 && mid.x < W && mid.y > 0 && mid.y < H) {
+            const lbl = `★ ${pas.streets}`;
+            ctx.font = '700 10px system-ui, sans-serif';
+            const tw = ctx.measureText(lbl).width;
+            ctx.fillStyle = isSelPas ? 'rgba(202,138,4,0.95)' : 'rgba(5,122,85,0.92)';
+            ctx.beginPath();
+            ctx.roundRect(mid.x - tw / 2 - 6, mid.y - 9, tw + 12, 18, 5);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(lbl, mid.x, mid.y);
+          }
+        }
+      }
+
       if (isReal && state.realStreetLines) {
         for (const s of state.realStreetLines.ns) {
           drawStreetBadge(s.name, s.x, 405);
@@ -1221,18 +1282,23 @@
         const catEl = document.getElementById('tt-cat');
         const aphBadge = hit.aphLevel ? `APH · ${hit.aphLevel}` : 'Patrimonio APH';
         const catMap = {
-          candidato: ['Candidato Demolición', 'bg-orange-500/25 text-orange-200 border border-orange-400/30'],
+          baldio: ['Baldío / Estacionamiento (0 m)', 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/40'],
+          candidato: ['Bajo (1–3 pisos) · Candidato', 'bg-orange-500/25 text-orange-200 border border-orange-400/30'],
+          medio: ['Edificio Medio (4–7 pisos)', 'bg-amber-500/25 text-amber-200 border border-amber-400/30'],
+          alto: ['Torre / Alto (8+ pisos)', 'bg-white/15 text-white'],
           patrimonio: [aphBadge, 'bg-sky-500/25 text-sky-200 border border-sky-400/30'],
           oficina_vacia: ['Oficina Vacía', 'bg-amber-500/25 text-amber-200 border border-amber-400/30'],
           oficina_activa: ['Oficina Activa', 'bg-white/15 text-white'],
           consolidado: ['Consolidado', 'bg-white/15 text-white'],
         };
-        catEl.textContent = catMap[hit.category][0];
-        catEl.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${catMap[hit.category][1]}`;
-        const fotTxt = hit.fotRatio != null ? ` · FOT: ${Math.round(hit.fotRatio * 100)}%` : '';
+        const cm = catMap[hit.category] || ['Parcela GCBA', 'bg-white/15 text-white'];
+        catEl.textContent = cm[0];
+        catEl.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${cm[1]}`;
+        const hTxt = hit.realHeightM != null ? `${hit.realHeightM} m · ` : '';
+        const smpTxt = hit.smp ? ` · SMP ${hit.smp}` : '';
         document.getElementById('tt-meta').innerHTML = `
-          <div>${hit.floors} pisos (${hit.landM2.toLocaleString('es-AR')} m²)${fotTxt} · Score: <strong class="text-white">${hit.demolitionScore}/100</strong></div>
-          <div>Valor: <strong class="text-white">USD ${(st?.valueAfterM2 ?? 0).toLocaleString('es-AR')}/m²</strong> ${st?.upliftPercent > 0 ? `<span class="text-emerald-400 font-semibold">+${st.upliftPercent}%</span>` : ''}</div>
+          <div>${hTxt}${hit.floors} pisos (${hit.landM2.toLocaleString('es-AR')} m²)${smpTxt}</div>
+          <div>Score apertura: <strong class="text-white">${hit.demolitionScore}/100</strong> · Valor: <strong class="text-white">USD ${(st?.valueAfterM2 ?? 0).toLocaleString('es-AR')}/m²</strong> ${st?.upliftPercent > 0 ? `<span class="text-emerald-400 font-semibold">+${st.upliftPercent}%</span>` : ''}</div>
         `;
         document.getElementById('tt-hint').textContent =
           state.toolMode === 'demolish'
@@ -1471,6 +1537,43 @@
         btn.addEventListener('click', () => { applyStage(Number(btn.dataset.stage)); runSimulation(); renderUI(); });
       });
     } else {
+      if (state.dataMode === 'real' && state.passagesMode && state.optimalPassages.length) {
+        el.innerHTML = `
+          <section class="rounded-xl bg-[var(--background)] border border-emerald-600/35 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-xs text-emerald-700">★ ${state.optimalPassages.length} Pasajes Óptimos Reales</h3>
+              <span class="font-mono text-[10px] text-[var(--muted-foreground)]">Dijkstra · GCBA</span>
+            </div>
+            <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
+              Caminos calle-a-calle (0° y 90°) descubiertos algorítmicamente sobre las <strong>alturas fotogramétricas reales del GCBA</strong> tocando solo baldíos y edificios bajos (≤5 pisos, <strong>0 APH</strong>).
+            </p>
+            <div class="space-y-1.5">
+              ${state.optimalPassages.map((pas, i) => `
+                <button data-pas-id="${pas.id}" class="pas-btn w-full text-left p-2.5 rounded-lg border transition ${state.selectedPassageId === pas.id ? 'bg-[var(--card)] border-amber-500 ring-1 ring-amber-500' : 'bg-[var(--card)] border-[var(--border)] hover:border-emerald-600'}">
+                  <div class="flex items-center justify-between gap-1">
+                    <strong class="text-[11.5px] text-[var(--foreground)]">${i + 1}. ${pas.streets}</strong>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-600/15 text-emerald-700 font-mono text-[10px] font-bold">${pas.axis}</span>
+                  </div>
+                  <div class="text-[10.5px] text-[var(--muted-foreground)] mt-0.5">
+                    ${pas.parcelCount} parcelas · ${pas.baldioCount > 0 ? `<strong class="text-emerald-700">${pas.baldioCount} baldío(s)</strong> · ` : ''}máx ${pas.maxFloors} pisos · ${pas.totalBuiltM2.toLocaleString('es-AR')} m²
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        `;
+        el.querySelectorAll('.pas-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pas = state.optimalPassages.find(x => x.id === btn.dataset.pasId);
+            if (!pas) return;
+            state.selectedPassageId = pas.id;
+            state.cameraMode = 'orbital';
+            Object.assign(camTarget, { yaw: -0.45, pitch: 0.78, dist: 210, tx: pas.cx, tz: pas.cz });
+            renderUI();
+          });
+        });
+        return;
+      }
       const b = state.blocks.find(x => x.id === state.selectedBlockId);
       const p = state.parcels.find(x => x.id === state.selectedParcelId);
       if (!b) {
@@ -1608,12 +1711,13 @@
         row('#0891b2', 'Catalogación Cautelar / APH', '◆') +
         row('#a8a49d', 'Sin protección patrimonial');
     } else if (state.overlay === 'potencial') {
-      legTitle.textContent = 'Potencial de Demolición';
+      legTitle.textContent = 'Alturas Reales y Potencial';
       legItems.innerHTML =
-        row('#d94420', 'Alto potencial (FOT bajo + mitad cuadra)', '×') +
-        row('#de974e', 'Potencial medio (oficinas bajas)') +
-        row('#3b74a6', 'Patrimonio protegido (APH)') +
-        row('#aba7a0', 'Consolidado / Torre alta');
+        row('#22c55e', 'Baldío / Estacionamiento (0 m)') +
+        row('#d94420', 'Edificio bajo 1–3 pisos (clic demoler)', '×') +
+        row('#de974e', 'Edificio medio (4–7 pisos)') +
+        row('#3b74a6', 'Patrimonio protegido APH (GCBA)') +
+        row('#aba7a0', 'Torre / Alto (8+ pisos)');
     } else if (state.overlay === 'plusvalia') {
       legTitle.textContent = 'Plusvalía USD/m²';
       legItems.innerHTML =
@@ -1652,6 +1756,17 @@
       } ${state.dataMode !== 'real' ? 'hidden' : ''}`;
     }
 
+    const pasBtn = document.getElementById('btn-optimal-passages');
+    if (pasBtn) {
+      const cnt = state.optimalPassages.length;
+      pasBtn.textContent = state.passagesMode ? `✓ Pasajes Óptimos (${cnt})` : `★ Pasajes Óptimos (${cnt})`;
+      pasBtn.className = `px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition whitespace-nowrap ${
+        state.passagesMode
+          ? 'bg-emerald-700 text-white border-emerald-700 shadow'
+          : 'border-amber-500/50 bg-amber-500/15 text-amber-800 hover:bg-amber-500/25'
+      } ${state.dataMode !== 'real' ? 'hidden' : ''}`;
+    }
+
     renderPanel();
   }
 
@@ -1661,6 +1776,7 @@
   document.getElementById('btn-data-source')?.addEventListener('click', () => {
     switchDataMode(state.dataMode === 'real' ? 'parametric' : 'real');
   });
+  document.getElementById('btn-optimal-passages')?.addEventListener('click', toggleOptimalPassages);
   document.getElementById('btn-trees-toggle')?.addEventListener('click', () => {
     state.showRealTrees = !state.showRealTrees;
     renderUI();
