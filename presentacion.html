@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentación — Oxígeno, Buenos Aires! Del Microcentro al Biocentro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --ink: #16191c;
+      --muted: #5c636a;
+      --card: #ffffff;
+      --border: rgba(22, 25, 28, 0.12);
+      --emerald: #047857;
+      --amber: #b45309;
+      --violet: #6d28d9;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .slide {
+      display: none;
+      animation: fadeIn 0.28s ease-out;
+    }
+    .slide.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ba-stage {
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+    .ba-stage img {
+      pointer-events: none;
+      user-select: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Print / Save as PDF: 1 slide per landscape page */
+    @media print {
+      @page { size: 16in 9in; margin: 0; }
+      body { background: #f6f4ef !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #deck-header, #deck-footer, #overview-modal { display: none !important; }
+      #deck-stage { padding: 0 !important; overflow: visible !important; height: auto !important; }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        min-height: 9in !important;
+        max-height: 9in !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header id="deck-header" class="sticky top-0 z-40 shrink-0 bg-white/95 backdrop-blur border-b border-[var(--border)] px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <a href="./index.html" class="flex items-center gap-2 hover:opacity-80 transition">
+        <div class="w-6 h-6 rounded-md bg-[var(--ink)] p-1 grid grid-cols-2 gap-0.5 shrink-0">
+          <span class="rounded-[1px] bg-[#f6f4ef]"></span>
+          <span class="rounded-[1px] bg-emerald-500"></span>
+          <span class="rounded-[1px] bg-emerald-500"></span>
+          <span class="rounded-[1px] bg-[#f6f4ef]"></span>
+        </div>
+        <div class="leading-tight">
+          <div class="text-xs sm:text-sm font-bold tracking-tight">Oxígeno, Buenos Aires!</div>
+          <div class="text-[10px] text-[var(--muted)] hidden sm:block">Presentación Ejecutiva · Del Microcentro al Biocentro</div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Progress + Controls -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <span id="slide-counter" class="font-mono text-xs font-bold text-emerald-700 bg-emerald-600/10 px-2.5 py-1 rounded-full">01 / 16</span>
+      <button id="btn-overview" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold hover:border-[var(--ink)] transition">Índice</button>
+      <button id="btn-fullscreen" class="hidden sm:inline-flex px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold hover:border-[var(--ink)] transition" title="Pantalla completa (F)">Pantalla completa</button>
+      <button id="btn-print" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold hover:border-[var(--ink)] transition" title="Guardar como PDF">PDF</button>
+      <a href="./index.html" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition whitespace-nowrap">Simulador 3D ↗</a>
+    </div>
+  </header>
+
+  <!-- PROGRESS BAR -->
+  <div class="w-full h-1 bg-black/5 shrink-0">
+    <div id="progress-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 6.25%;"></div>
+  </div>
+
+  <!-- SLIDES STAGE -->
+  <main id="deck-stage" class="flex-1 flex items-center justify-center p-3 sm:p-6 lg:p-8">
+    <div class="w-full max-w-[1320px]">
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 01: PORTADA                                                   -->
+      <!-- =================================================================== -->
+      <section class="slide active flex-col lg:flex-row rounded-2xl overflow-hidden bg-neutral-950 text-white shadow-2xl border border-black/10 min-h-[580px] lg:min-h-[680px] relative" data-title="Portada · Oxígeno, Buenos Aires!">
+        <img src="./public/casos/caso-02-after.jpg" alt="Oxígeno Buenos Aires" class="absolute inset-0 w-full h-full object-cover opacity-50">
+        <div class="absolute inset-0 bg-gradient-to-r from-neutral-950/92 via-neutral-950/75 to-neutral-950/35"></div>
+        <div class="relative z-10 flex-1 p-7 sm:p-12 lg:p-16 flex flex-col justify-between gap-8 max-w-3xl">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-emerald-500 text-neutral-950 font-mono text-xs font-bold uppercase tracking-wider">Propuesta Urbana e Inmobiliaria</span>
+            <span class="px-3 py-1 rounded-full bg-white/10 backdrop-blur border border-white/15 font-mono text-xs text-white/90">Av. 9 de Julio → Alem · Av. Córdoba → Sarmiento</span>
+          </div>
+
+          <div class="space-y-4">
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06]">
+              Oxígeno, Buenos Aires!
+            </h1>
+            <p class="text-xl sm:text-2xl text-emerald-300 font-medium leading-snug">
+              Del Microcentro al Biocentro: abrir aire en lotes hoy sin potencial para destrabar el valor de todo el entorno.
+            </p>
+            <p class="text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl">
+              Cirugía urbana selectiva basada en el catastro real del GCBA (1.005 parcelas, alturas fotogramétricas oficiales, 221 edificios APH preservados y 391 árboles censados).
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3">
+              <div class="font-mono text-lg sm:text-xl font-bold text-emerald-400">200</div>
+              <div class="text-[11px] text-white/80">Baldíos y lotes bajos (0–3p)</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3">
+              <div class="font-mono text-lg sm:text-xl font-bold text-emerald-400">0 APH</div>
+              <div class="text-[11px] text-white/80">Patrimonio 100% intacto</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3">
+              <div class="font-mono text-lg sm:text-xl font-bold text-emerald-400">7 + 3 + 10</div>
+              <div class="text-[11px] text-white/80">Pasajes, esquinas y calles</div>
+            </div>
+            <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3">
+              <div class="font-mono text-lg sm:text-xl font-bold text-emerald-400">+22–35%</div>
+              <div class="text-[11px] text-white/80">Plusvalía frente a verde</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 02: EL PROBLEMA                                               -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-6" data-title="02 · El Problema">
+        <div class="space-y-1.5">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-amber-700">01 · Diagnóstico del Microcentro Hoy</span>
+          <h2 class="text-2xl sm:text-4xl font-bold tracking-tight leading-tight">Un centro colmatado, hostil y con propuestas inviables</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch flex-1">
+          <div class="lg:col-span-5 flex flex-col justify-between gap-3">
+            <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] border-l-4 border-l-amber-600 p-4">
+              <div class="font-bold text-sm mb-1">Densidad absoluta y edificios obsoletos</div>
+              <p class="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">Manzanas 100% selladas por torres de oficinas viejas, garajes y locales bajos sin mantenimiento. Sin sol en planta baja, sin verde a menos de 450 m y con isla de calor extrema.</p>
+            </div>
+            <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] border-l-4 border-l-amber-600 p-4">
+              <div class="font-bold text-sm mb-1">Caída de actividad y ciudad fantasma</div>
+              <p class="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">Tras el cambio al trabajo híbrido y la retracción de la banca física, persianas bajadas y calles desiertas a partir de las 19 hs vuelven al área poco atractiva e insegura.</p>
+            </div>
+            <div class="rounded-xl bg-red-50 border border-red-200 border-l-4 border-l-red-600 p-4">
+              <div class="font-bold text-sm text-red-900 mb-1">El error de las propuestas actuales</div>
+              <p class="text-xs sm:text-sm text-red-900/85 leading-relaxed"><strong>Intentar reconvertir oficinas en vivienda donde hoy nadie querría vivir:</strong> departamentos dando a pozos oscuros, ruido y asfalto sin calidad de barrio no cierran ni comercial ni humanamente.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-2 gap-3">
+            <figure class="col-span-2 relative rounded-xl overflow-hidden bg-neutral-900 min-h-[210px]">
+              <img src="./public/casos/caso-02.jpg" alt="Baldío en Suipacha" class="w-full h-full object-cover">
+              <figcaption class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/75 text-white text-[11px] font-medium">Caso Real C02 (Suipacha) · Baldío tapiado entre medianeras ciegas</figcaption>
+            </figure>
+            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 min-h-[160px]">
+              <img src="./public/casos/caso-03.jpg" alt="Local en venta" class="w-full h-full object-cover">
+              <figcaption class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/75 text-white text-[10.5px]">C03 · Local bajo cerrado en venta</figcaption>
+            </figure>
+            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 min-h-[160px]">
+              <img src="./public/casos/caso-09.jpg" alt="Frente abandonado" class="w-full h-full object-cover">
+              <figcaption class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/75 text-white text-[10.5px]">C09 · Chapas oxidadas y persianas bajas</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 03: LA VENTANA HISTÓRICA (TIMING INMOBILIARIO)                -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-6" data-title="03 · Ventana Histórica de Compra">
+        <div class="space-y-1.5">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700">02 · Timing Inmobiliario Irrepetible</span>
+          <h2 class="text-2xl sm:text-4xl font-bold tracking-tight leading-tight">El momento es ideal para comprar los terrenos más obsoletos</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-center">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="rounded-2xl bg-emerald-950 text-white p-6 space-y-3">
+              <div class="font-mono text-xs uppercase tracking-wider text-emerald-400 font-bold">Asimetría de precio única</div>
+              <p class="text-lg sm:text-xl font-semibold leading-snug">
+                Hoy los lotes más deteriorados del Microcentro <span class="text-emerald-300">no valen casi nada</span> por dos razones que juegan a favor de esta estrategia:
+              </p>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-white/85 pt-1">
+                <li class="flex gap-2.5"><span class="font-mono font-bold text-emerald-400">01</span><span><strong>FOT económicamente inviable:</strong> son parcelas demasiado angostas y bajas (1–3 pisos) donde no se puede construir una torre rentable ni justificar obra nueva.</span></li>
+                <li class="flex gap-2.5"><span class="font-mono font-bold text-emerald-400">02</span><span><strong>Entorno hostil sin compradores:</strong> nadie invierte capital en una cuadra degradada con persianas cerradas — el precio de entrada está en mínimos históricos.</span></li>
+              </ul>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3.5">
+                <div class="font-mono text-xl font-bold text-emerald-700">30</div>
+                <div class="text-[11px] text-[var(--muted)]">Baldíos / cocheras a 0 m (demolición nula)</div>
+              </div>
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3.5">
+                <div class="font-mono text-xl font-bold text-amber-700">170</div>
+                <div class="text-[11px] text-[var(--muted)]">Lotes bajos 1–3 pisos con FOT subutilizado</div>
+              </div>
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3.5">
+                <div class="font-mono text-xl font-bold text-[var(--ink)]">HOY</div>
+                <div class="text-[11px] text-[var(--muted)]">Carteles "VENDE / ALQUILA" en cada cuadra</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 grid grid-cols-1 gap-3.5">
+            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[16/9]">
+              <img src="./public/casos/caso-10.jpg" alt="Av Córdoba VENDE" class="w-full h-full object-cover">
+              <figcaption class="absolute bottom-2.5 left-2.5 right-2.5 px-3 py-1.5 rounded-lg bg-black/75 text-white text-xs">
+                <strong>C10 · Av. Córdoba:</strong> Bloque bajo de 2 pisos con cartel <em>VENDE</em> apretado entre torres altas.
+              </figcaption>
+            </figure>
+            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[16/9]">
+              <img src="./public/casos/caso-05.jpg" alt="Suipacha ALQUILA" class="w-full h-full object-cover">
+              <figcaption class="absolute bottom-2.5 left-2.5 right-2.5 px-3 py-1.5 rounded-lg bg-black/75 text-white text-xs">
+                <strong>C05 · Suipacha:</strong> Lote angosto de 2 pisos en alquiler con persiana cerrada — imposible de desarrollar en altura.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 04: LA ESTRATEGIA EN DOS CAPAS + DIAGRAMA PASAJE/PLAZA        -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-5" data-title="04 · Estrategia en Dos Capas (GCBA)">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700">03 · Cirugía Urbana Realista · Catastro GCBA</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Pasajes calle-a-calle y plazas internas en dos capas</h2>
+          </div>
+          <span class="text-xs font-mono bg-emerald-600/10 text-emerald-800 px-3 py-1 rounded-full font-semibold">1.005 parcelas reales · 221 APH intactos</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 items-center">
+          <div class="lg:col-span-7 space-y-3">
+            <figure class="rounded-xl overflow-hidden border border-[var(--border)] bg-[#f6f4ef]">
+              <img src="./public/renders/diagrama-pasaje-plaza-interna-45.jpg" alt="Diagrama Pasaje y Plaza Interna" class="w-full aspect-[16/9] object-cover">
+              <figcaption class="px-3 py-1.5 text-[11px] text-[var(--muted)] bg-[var(--bg)] border-t border-[var(--border)]">
+                <strong>Diagrama 01 · Pasaje + Plaza Interna:</strong> remoción selectiva a mitad de cuadra preservando 100% de las torres y fachadas patrimoniales del perímetro.
+              </figcaption>
+            </figure>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+                <div class="font-mono text-[11px] font-bold text-emerald-800 uppercase">Capa 1 · Demolibles (0–3p)</div>
+                <div class="text-lg font-bold text-emerald-950 mt-0.5">7 pasajes + 3 esquinas</div>
+                <div class="text-[11px] text-emerald-900/80">Solo baldíos y lotes bajos de 1–3 pisos. Cero patrimonio APH.</div>
+              </div>
+              <div class="rounded-xl bg-violet-50 border border-violet-200 p-3">
+                <div class="font-mono text-[11px] font-bold text-violet-800 uppercase">Capa 2 · Condicionales (4–7p)</div>
+                <div class="text-lg font-bold text-violet-950 mt-0.5">+10 calles internas</div>
+                <div class="text-[11px] text-violet-900/80">Edificios 4–7p sin APH solo si se aparean con al menos 1 demolible.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-2.5 h-full justify-center">
+            <div class="text-xs font-bold text-[var(--ink)] flex items-center justify-between">
+              <span>Ejemplo Real C01 · Suipacha 330 (3 frentes bajos)</span>
+              <span class="text-[11px] font-normal text-emerald-700">Arrastrá ↔ para comparar</span>
+            </div>
+            <div class="ba-stage rounded-xl border border-[var(--border)] aspect-[3/2] bg-neutral-900 shadow-md" data-ba-init="52">
+              <img src="./public/casos/caso-01.jpg" alt="C01 Hoy" class="absolute inset-0 w-full h-full object-cover">
+              <div class="ba-after absolute inset-0 pointer-events-none" style="clip-path: inset(0 0 0 48%);">
+                <img src="./public/casos/caso-01-after.jpg" alt="C01 Biocentro" class="w-full h-full object-cover">
+              </div>
+              <div class="ba-div absolute top-0 bottom-0 w-0.5 bg-white shadow z-10 pointer-events-none" style="left: 48%;">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-neutral-900 font-bold text-xs flex items-center justify-center shadow-lg">↔</div>
+              </div>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-semibold">Hoy</span>
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-700/90 text-white text-[10px] font-semibold">Biocentro</span>
+            </div>
+            <p class="text-xs text-[var(--muted)] leading-relaxed">
+              No prometemos demoler 50 manzanas: sumando lotes bajos contiguos sin potencial, cada pasaje angosto se ensancha en una <strong>plaza interna soleada</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 05: PLAZAS DE ENCUENTRO EN CALLES PEATONALES                  -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-5" data-title="05 · Plazas de Encuentro Peatonal">
+        <div class="space-y-1">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-amber-700">04 · Esquinas Bajas Enfrentadas · Calles Peatonales</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Aprovechar calles peatonales para crear plazas en los encuentros</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 items-center">
+          <div class="lg:col-span-7 space-y-2.5">
+            <figure class="rounded-xl overflow-hidden border border-[var(--border)] bg-[#f6f4ef]">
+              <img src="./public/renders/diagrama-cruce-peatonal-45.jpg" alt="Diagrama Cruce Peatonal 45 grados" class="w-full aspect-[16/9] object-cover">
+              <figcaption class="px-3 py-1.5 text-[11px] text-[var(--muted)] bg-[var(--bg)] border-t border-[var(--border)]">
+                <strong>Diagrama 02 · Plaza de Encuentro Peatonal:</strong> al abrir dos esquinas bajas enfrentadas en calles ya peatonales (Florida, Lavalle) o pacificadas (Maipú, Suipacha, Esmeralda), el cruce entero se funde en una plaza sin autos.
+              </figcaption>
+            </figure>
+            <div class="grid grid-cols-3 gap-2 text-[11px]">
+              <div class="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2"><strong class="text-amber-900">Tucumán y Florida</strong><br><span class="text-amber-800/80">4 lotes bajos (≤3p)</span></div>
+              <div class="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2"><strong class="text-amber-900">Tucumán y Maipú</strong><br><span class="text-amber-800/80">4 lotes bajos (≤3p)</span></div>
+              <div class="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2"><strong class="text-amber-900">Viamonte y Suipacha</strong><br><span class="text-amber-800/80">2 baldíos enfrentados</span></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <div class="text-xs font-bold flex items-center justify-between">
+              <span>Caso Real C15 · Paraguay y Maipú</span>
+              <span class="text-[11px] font-normal text-emerald-700">Arrastrá ↔</span>
+            </div>
+            <div class="ba-stage rounded-xl border border-[var(--border)] aspect-[3/2] bg-neutral-900 shadow-md" data-ba-init="55">
+              <img src="./public/casos/caso-15.jpg" alt="C15 Hoy" class="absolute inset-0 w-full h-full object-cover">
+              <div class="ba-after absolute inset-0 pointer-events-none" style="clip-path: inset(0 0 0 45%);">
+                <img src="./public/casos/caso-15-after.jpg" alt="C15 Biocentro" class="w-full h-full object-cover">
+              </div>
+              <div class="ba-div absolute top-0 bottom-0 w-0.5 bg-white shadow z-10 pointer-events-none" style="left: 45%;">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-neutral-900 font-bold text-xs flex items-center justify-center shadow-lg">↔</div>
+              </div>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-semibold">Hoy</span>
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-700/90 text-white text-[10px] font-semibold">Plaza Esquina</span>
+            </div>
+            <p class="text-xs text-[var(--muted)] leading-relaxed">
+              Donde el tránsito vehicular ya está restringido o eliminado, el pavimento continuo de esquina a esquina convierte cruces anónimos en <strong>plazas barriales soleadas</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 06: ABRIR LA MEDIANERA (FRENTE VIDRIADO INTEGRAL)             -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-5" data-title="06 · Frente Vidriado Integral en Medianeras">
+        <div class="space-y-1">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700">05 · El Nuevo Frente al Verde</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Abrir la medianera: de muro ciego a fachada vidriada integral</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 items-center">
+          <div class="lg:col-span-7 space-y-3">
+            <figure class="rounded-xl overflow-hidden border border-[var(--border)] bg-[#f6f4ef]">
+              <img src="./public/renders/diagrama-medianera-vidriada-45.jpg" alt="Diagrama Medianera Vidriada" class="w-full aspect-[16/9] object-cover">
+              <figcaption class="px-3 py-1.5 text-[11px] text-[var(--muted)] bg-[var(--bg)] border-t border-[var(--border)]">
+                <strong>Diagrama 03 · Frente Vidriado Integral:</strong> aprovechando la estructura independiente de hormigón, se retira la mampostería ciega desde PB hasta el último piso.
+              </figcaption>
+            </figure>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3">
+                <strong class="text-emerald-800">Edificio vecino chico:</strong> apertura focalizada en planta baja para <strong>cafés, librerías o academias</strong> mirando a la plaza.
+              </div>
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3">
+                <strong class="text-emerald-800">Edificio vecino alto:</strong> intervención en toda la altura para <strong>viviendas recicladas, clínicas y oficinas renovadas</strong>.
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <div class="text-xs font-bold flex items-center justify-between">
+              <span>Caso Real C04 · Suipacha 574</span>
+              <span class="text-[11px] font-normal text-emerald-700">Arrastrá ↔</span>
+            </div>
+            <div class="ba-stage rounded-xl border border-[var(--border)] aspect-[3/2] bg-neutral-900 shadow-md" data-ba-init="55">
+              <img src="./public/casos/caso-04.jpg" alt="C04 Hoy" class="absolute inset-0 w-full h-full object-cover">
+              <div class="ba-after absolute inset-0 pointer-events-none" style="clip-path: inset(0 0 0 45%);">
+                <img src="./public/casos/caso-04-after.jpg" alt="C04 Biocentro" class="w-full h-full object-cover">
+              </div>
+              <div class="ba-div absolute top-0 bottom-0 w-0.5 bg-white shadow z-10 pointer-events-none" style="left: 45%;">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-neutral-900 font-bold text-xs flex items-center justify-center shadow-lg">↔</div>
+              </div>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-semibold">Hoy</span>
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-700/90 text-white text-[10px] font-semibold">Medianera Abierta</span>
+            </div>
+            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[16/9]">
+              <img src="./public/casos/caso-10-after.jpg" alt="C10 Frente vidriado en torre" class="w-full h-full object-cover">
+              <figcaption class="absolute bottom-2 left-2 px-2.5 py-0.5 rounded bg-black/75 text-white text-[10.5px]">C10 (Av. Córdoba) · Fachada vidriada en altura sobre torre vecina</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 07: CIRUGÍA PATRIMONIAL I (GALERÍA + FACHADA-PÓRTICO)         -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-5" data-title="07 · Galería Destechada + Fachada-Pórtico">
+        <div class="space-y-1">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-sky-700">06 · Cirugía Patrimonial (0 APH Demolido)</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Conservar la piel histórica y abrir el interior a cielo abierto</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 items-center">
+          <div class="lg:col-span-7">
+            <figure class="rounded-xl overflow-hidden border border-[var(--border)] bg-[#f6f4ef]">
+              <img src="./public/renders/diagrama-galeria-portico-45.jpg" alt="Diagrama Galería y Fachada Pórtico" class="w-full aspect-[16/9] object-cover">
+              <figcaption class="px-3.5 py-2 text-xs text-[var(--muted)] bg-[var(--bg)] border-t border-[var(--border)]">
+                <strong>Diagrama 04 · Fachada-Pórtico + Galería Destechada:</strong> a la izquierda, los arcos históricos se preservan intactos liberando la PB como pasaje; a la derecha, se retira el techo opaco y se reemplaza por una pérgola botánica luminosa.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[3/2] border border-[var(--border)]">
+              <img src="./public/casos/caso-14-after.jpg" alt="C14 Florida y Viamonte" class="w-full h-full object-cover">
+              <figcaption class="absolute bottom-2 left-2 right-2 px-2.5 py-1 rounded bg-black/75 text-white text-[11px]">
+                <strong>C14 (Florida y Viamonte):</strong> arcos históricos intactos arriba + planta baja abierta al verde.
+              </figcaption>
+            </figure>
+            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[3/2] border border-[var(--border)]">
+              <img src="./public/casos/caso-13-after.jpg" alt="C13 Galería del Caminante" class="w-full h-full object-cover">
+              <figcaption class="absolute bottom-2 left-2 right-2 px-2.5 py-1 rounded bg-black/75 text-white text-[11px]">
+                <strong>C13 (Florida 844 · Galería del Caminante):</strong> techo metálico de los 80 reemplazado por pérgola vegetal.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 08: CATÁLOGO DE CIRUGÍA SIN ARRASAR (3 NUEVOS DIAGRAMAS)      -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-5" data-title="08 · Catálogo de Cirugía sin Arrasar">
+        <div class="space-y-1">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700">07 · Caja de Herramientas Arquitectónicas</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Tres estrategias más para abrir verde sin tocar torres</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 items-stretch">
+          <article class="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--bg)] flex flex-col">
+            <img src="./public/renders/diagrama-pilotes-pulmon-45.jpg" alt="Pilotes y pulmón" class="w-full aspect-[16/10] object-cover bg-white">
+            <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+              <div>
+                <span class="font-mono text-[10px] font-bold uppercase text-emerald-700">Diagrama 05 · Pilotes + Pulmón</span>
+                <h3 class="font-bold text-sm mt-0.5">Planta Baja en Pilotes + Descolmatación</h3>
+                <p class="text-xs text-[var(--muted)] mt-1 leading-relaxed">Se libera la planta baja de edificios racionalistas (estructura independiente) como pórtico pasante y se demuelen solo los galpones interiores que tapan el pulmón.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--bg)] flex flex-col">
+            <img src="./public/renders/diagrama-ruina-atrio-45.jpg" alt="Jardín de Ruinas y Atrio" class="w-full aspect-[16/10] object-cover bg-white">
+            <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+              <div>
+                <span class="font-mono text-[10px] font-bold uppercase text-emerald-700">Diagrama 06 · Ruina-Jardín + Atrio</span>
+                <h3 class="font-bold text-sm mt-0.5">Fachada-Telón + Ex-Banco con Claraboya</h3>
+                <p class="text-xs text-[var(--muted)] mt-1 leading-relaxed">En casas irrecuperables se consolida la cáscara histórica como jardín a cielo abierto; en ex-bancos se quitan cielorrasos falsos para abrir atrios cívicos y bibliotecas.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--bg)] flex flex-col">
+            <img src="./public/renders/diagrama-subsuelo-plaza-45.jpg" alt="Plaza sobre losa de subsuelo" class="w-full aspect-[16/10] object-cover bg-white">
+            <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+              <div>
+                <span class="font-mono text-[10px] font-bold uppercase text-emerald-700">Diagrama 07 · Subsuelo + Cubierta</span>
+                <h3 class="font-bold text-sm mt-0.5">Plaza Verde sobre Losa de Subsuelo</h3>
+                <p class="text-xs text-[var(--muted)] mt-1 leading-relaxed">Donde existen cocheras subterráneas profundas, se retira solo la pieza baja superior y sobre la losa existente se arma un parque elevado con hub de e-bikes abajo.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 09: ASPECTO INMOBILIARIO Y PLUSVALÍA A TRAVÉS DEL TIEMPO      -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-5" data-title="09 · Inmobiliario y Plusvalía en el Tiempo">
+        <div class="space-y-1">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700">08 · Ecuación Inmobiliaria y Financiera</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Plusvalía a través del tiempo: inversión puntual, derrame masivo</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <!-- SVG Chart: Value USD/m2 over time -->
+            <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-4">
+              <div class="flex items-center justify-between mb-2">
+                <strong class="text-xs sm:text-sm">Evolución proyectada del valor promedio (USD/m²)</strong>
+                <span class="text-[11px] font-mono text-emerald-700 font-bold">+22% a +35% frente a pulmón</span>
+              </div>
+              <svg viewBox="0 0 560 210" class="w-full h-auto">
+                <!-- Grid lines -->
+                <line x1="55" y1="30" x2="535" y2="30" stroke="#d6d3cd" stroke-dasharray="3,3"/>
+                <line x1="55" y1="80" x2="535" y2="80" stroke="#d6d3cd" stroke-dasharray="3,3"/>
+                <line x1="55" y1="130" x2="535" y2="130" stroke="#d6d3cd" stroke-dasharray="3,3"/>
+                <line x1="55" y1="175" x2="535" y2="175" stroke="#9ca3af"/>
+                <!-- Y labels -->
+                <text x="48" y="34" text-anchor="end" font-size="10" fill="#5c636a" font-family="monospace">$2.600</text>
+                <text x="48" y="84" text-anchor="end" font-size="10" fill="#5c636a" font-family="monospace">$2.200</text>
+                <text x="48" y="134" text-anchor="end" font-size="10" fill="#5c636a" font-family="monospace">$1.850</text>
+                <text x="48" y="178" text-anchor="end" font-size="10" fill="#5c636a" font-family="monospace">$1.500</text>
+                <!-- Baseline without intervention -->
+                <path d="M 80 130 L 220 136 L 370 142 L 515 148" fill="none" stroke="#9ca3af" stroke-width="2" stroke-dasharray="5,4"/>
+                <text x="515" y="162" text-anchor="end" font-size="10" fill="#6b7280">Tendencia sin intervención</text>
+                <!-- Area under Biocentro curve -->
+                <path d="M 80 130 C 150 120, 180 105, 220 96 C 290 78, 320 62, 370 54 C 440 42, 475 36, 515 32 L 515 175 L 80 175 Z" fill="rgba(4,120,87,0.12)"/>
+                <!-- Biocentro curve -->
+                <path d="M 80 130 C 150 120, 180 105, 220 96 C 290 78, 320 62, 370 54 C 440 42, 475 36, 515 32" fill="none" stroke="#047857" stroke-width="3.5"/>
+                <!-- Nodes -->
+                <circle cx="80" cy="130" r="5" fill="#16191c"/><text x="80" y="194" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16191c">Año 0 (Hoy)</text>
+                <circle cx="220" cy="96" r="5.5" fill="#047857"/><text x="220" y="194" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">Año 1–2 · Piloto</text><text x="220" y="84" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">$2.080</text>
+                <circle cx="370" cy="54" r="5.5" fill="#047857"/><text x="370" y="194" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">Año 3–5 · Corredor</text><text x="370" y="42" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">$2.390</text>
+                <circle cx="515" cy="32" r="6" fill="#047857"/><text x="505" y="194" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">Año 6–10 · Red</text><text x="505" y="21" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">$2.580</text>
+              </svg>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3">
+                <div class="font-mono font-bold text-emerald-700 text-base">-40% capex</div>
+                <div class="font-semibold mt-0.5">Transferencia Cap. Constructiva</div>
+                <div class="text-[11px] text-[var(--muted)] mt-0.5">El propietario cede el lote bajo y transfiere m² edificables a otras zonas de la ciudad.</div>
+              </div>
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3">
+                <div class="font-mono font-bold text-emerald-700 text-base">10× a 15×</div>
+                <div class="font-semibold mt-0.5">Apalancamiento de m²</div>
+                <div class="text-[11px] text-[var(--muted)] mt-0.5">Liberar 1 lote bajo de 400 m² valoriza 6.000+ m² de torres frentistas vecinas.</div>
+              </div>
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3">
+                <div class="font-mono font-bold text-emerald-700 text-base">Dominó</div>
+                <div class="font-semibold mt-0.5">Autofinanciamiento</div>
+                <div class="text-[11px] text-[var(--muted)] mt-0.5">La plusvalía capturada en cada etapa financia la adquisición de la siguiente.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <div class="text-xs font-bold flex items-center justify-between">
+              <span>Caso Real C11 · Av. Córdoba 872 entre torres</span>
+              <span class="text-[11px] font-normal text-emerald-700">Arrastrá ↔</span>
+            </div>
+            <div class="ba-stage rounded-xl border border-[var(--border)] aspect-[3/2] bg-neutral-900 shadow-md" data-ba-init="55">
+              <img src="./public/casos/caso-11.jpg" alt="C11 Hoy" class="absolute inset-0 w-full h-full object-cover">
+              <div class="ba-after absolute inset-0 pointer-events-none" style="clip-path: inset(0 0 0 45%);">
+                <img src="./public/casos/caso-11-after.jpg" alt="C11 Biocentro" class="w-full h-full object-cover">
+              </div>
+              <div class="ba-div absolute top-0 bottom-0 w-0.5 bg-white shadow z-10 pointer-events-none" style="left: 45%;">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-neutral-900 font-bold text-xs flex items-center justify-center shadow-lg">↔</div>
+              </div>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-semibold">Hoy</span>
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-700/90 text-white text-[10px] font-semibold">Derrame de Valor</span>
+            </div>
+            <p class="text-xs text-[var(--muted)] leading-relaxed">
+              Sacar una pieza baja de 2 pisos entre dos torres de 12 pisos multiplica el valor de <strong>cientos de metros cuadrados vecinos</strong> que ganan sol, vista verde y balcón.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 10: RECONVERSIÓN DE OFICINAS                                  -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-5" data-title="10 · Reconversión de Oficinas">
+        <div class="space-y-1">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700">09 · Destrabar la Reconversión</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Ahora sí tiene sentido reciclar oficinas en vivienda, clínicas y cafés</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 items-center">
+          <div class="lg:col-span-5 space-y-3">
+            <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-4 space-y-2">
+              <div class="font-bold text-sm">Primero el entorno, después el reciclaje</div>
+              <p class="text-xs text-[var(--muted)] leading-relaxed">Cuando una torre de oficinas obsoleta pasa a mirar a una plaza silenciosa con jacarandás y sol del Norte, su tasa de ocupación y su valor de alquiler dan un salto estructural.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+                <strong class="text-emerald-900">Vivienda y Coliving</strong>
+                <p class="text-[11px] text-emerald-900/80 mt-0.5">Lofts jóvenes, estudiantes y hostales boutique con balcón al pulmón.</p>
+              </div>
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+                <strong class="text-emerald-900">Clínicas y Salud</strong>
+                <p class="text-[11px] text-emerald-900/80 mt-0.5">Consultorios luminosos y centros médicos accesibles en transporte público.</p>
+              </div>
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+                <strong class="text-emerald-900">Academias y Estudio</strong>
+                <p class="text-[11px] text-emerald-900/80 mt-0.5">Sedes universitarias, librerías y coworkings alrededor del verde.</p>
+              </div>
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+                <strong class="text-emerald-900">Oficinas Renovadas</strong>
+                <p class="text-[11px] text-emerald-900/80 mt-0.5">Plantas híbridas con ventilación cruzada y terrazas que el talento elige.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="flex flex-col gap-1.5">
+              <div class="text-xs font-bold flex justify-between"><span>Caso Real C12 · Maipú</span><span class="text-emerald-700 font-normal">Arrastrá ↔</span></div>
+              <div class="ba-stage rounded-xl border border-[var(--border)] aspect-[3/2] bg-neutral-900 shadow-md" data-ba-init="55">
+                <img src="./public/casos/caso-12.jpg" alt="C12 Hoy" class="absolute inset-0 w-full h-full object-cover">
+                <div class="ba-after absolute inset-0 pointer-events-none" style="clip-path: inset(0 0 0 45%);">
+                  <img src="./public/casos/caso-12-after.jpg" alt="C12 Biocentro" class="w-full h-full object-cover">
+                </div>
+                <div class="ba-div absolute top-0 bottom-0 w-0.5 bg-white shadow z-10 pointer-events-none" style="left: 45%;">
+                  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-neutral-900 font-bold text-xs flex items-center justify-center shadow-lg">↔</div>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="text-xs font-bold">Casa Maipú · Oficinas recicladas a vivienda</div>
+              <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[3/2] border border-[var(--border)]">
+                <img src="./public/renders/05-casa-maipu-reconversion.jpg" alt="Casa Maipú" class="w-full h-full object-cover">
+              </figure>
+            </div>
+            <figure class="sm:col-span-2 relative rounded-xl overflow-hidden bg-neutral-900 aspect-[21/8] border border-[var(--border)]">
+              <img src="./public/renders/03-patio-gastronomico.jpg" alt="Patio Gastronómico" class="w-full h-full object-cover">
+              <figcaption class="absolute bottom-2 left-2.5 px-2.5 py-0.5 rounded bg-black/75 text-white text-[11px]">Plantas bajas activas: multiplicar metros lineales de vidriera gastronómica y cultural hacia el patio verde</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 11: CLIMA Y RESILIENCIA HÍDRICA                               -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-5" data-title="11 · Clima y Resiliencia Hídrica">
+        <div class="space-y-1">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700">10 · Microclima y Ciudad Esponja</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Bajar la temperatura en verano y absorber lluvias extremas</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 items-center">
+          <div class="lg:col-span-4 space-y-3">
+            <div class="rounded-xl bg-emerald-950 text-white p-4">
+              <div class="font-mono text-3xl font-bold text-emerald-400">-2.5 a -3.5 °C</div>
+              <div class="text-xs font-semibold mt-1">Mitigación de isla de calor urbana</div>
+              <p class="text-[11px] text-white/80 mt-1">Sombra de copas nativas + evapotranspiración + reemplazo de chapas y asfalto oscuro por piedra clara permeable.</p>
+            </div>
+            <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-4">
+              <div class="font-mono text-2xl font-bold text-sky-700">65% – 86%</div>
+              <div class="text-xs font-semibold mt-0.5">Suelo permeable y jardines de lluvia</div>
+              <p class="text-[11px] text-[var(--muted)] mt-1">Los <em>bioswales</em> retienen millones de litros de agua pluvial en cada tormenta, aliviando los desagües del bajo porteño.</p>
+            </div>
+            <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-4">
+              <div class="font-mono text-2xl font-bold text-emerald-700">Ventilación</div>
+              <div class="text-xs font-semibold mt-0.5">Corredores de brisa del Río de la Plata</div>
+              <p class="text-[11px] text-[var(--muted)] mt-1">Los pasajes a 0° y 90° rompen el cañón térmico y renuevan el aire dentro de las manzanas.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3] border border-[var(--border)]">
+              <img src="./public/renders/18-plaza-de-lluvia.jpg" alt="Plaza de lluvia" class="w-full h-full object-cover">
+              <figcaption class="absolute bottom-2 left-2 right-2 px-2.5 py-1 rounded bg-black/75 text-white text-[11px]">
+                <strong>Plaza de Lluvia:</strong> jardines absorbentes funcionando bajo tormenta + cafés cálidos bajo alero.
+              </figcaption>
+            </figure>
+            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3] border border-[var(--border)]">
+              <img src="./public/renders/11-plaza-tucuman-suipacha.jpg" alt="Plaza Tucumán Suipacha" class="w-full h-full object-cover">
+              <figcaption class="absolute bottom-2 left-2 right-2 px-2.5 py-1 rounded bg-black/75 text-white text-[11px]">
+                <strong>Bosque de bolsillo (Tucumán–Suipacha):</strong> 2 baldíos reales transformados en suelo absorbente vivo.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 12: PUESTA EN VALOR DE ÁRBOLES                                -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-5" data-title="12 · Puesta en Valor de Árboles">
+        <div class="space-y-1">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-amber-700">11 · Patrimonio Vivo Censado (GCBA)</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Revelar y proteger los árboles añosos que ya viven en el centro</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 items-center">
+          <div class="lg:col-span-7 space-y-3">
+            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[16/10] border border-[var(--border)]">
+              <img src="./public/renders/15-plaza-gomero-centenario.jpg" alt="Plaza del Gomero Centenario" class="w-full h-full object-cover">
+              <figcaption class="absolute bottom-2.5 left-2.5 right-2.5 px-3 py-1.5 rounded-lg bg-black/75 text-white text-xs">
+                <strong>Plaza del Gomero Centenario:</strong> al despejar construcciones bajas, quedan al descubierto ejemplares monumentales con raíces aéreas y sombra inmediata.
+              </figcaption>
+            </figure>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3">
+                <div class="font-mono text-xl font-bold text-emerald-700">391</div>
+                <div class="text-[11px] text-[var(--muted)]">Árboles censados en el polígono</div>
+              </div>
+              <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
+                <div class="font-mono text-xl font-bold text-amber-700">62 ★</div>
+                <div class="text-[11px] text-amber-900/80">Árboles añosos monumentales</div>
+              </div>
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3">
+                <div class="font-mono text-xl font-bold text-emerald-700">Nativa</div>
+                <div class="text-[11px] text-[var(--muted)]">Jacarandá, tipa, lapacho, gomero</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <div class="text-xs font-bold flex items-center justify-between">
+              <span>Caso Real C09 · Árbol de vereda preservado</span>
+              <span class="text-[11px] font-normal text-emerald-700">Arrastrá ↔</span>
+            </div>
+            <div class="ba-stage rounded-xl border border-[var(--border)] aspect-[3/2] bg-neutral-900 shadow-md" data-ba-init="55">
+              <img src="./public/casos/caso-09.jpg" alt="C09 Hoy" class="absolute inset-0 w-full h-full object-cover">
+              <div class="ba-after absolute inset-0 pointer-events-none" style="clip-path: inset(0 0 0 45%);">
+                <img src="./public/casos/caso-09-after.jpg" alt="C09 Biocentro" class="w-full h-full object-cover">
+              </div>
+              <div class="ba-div absolute top-0 bottom-0 w-0.5 bg-white shadow z-10 pointer-events-none" style="left: 45%;">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-neutral-900 font-bold text-xs flex items-center justify-center shadow-lg">↔</div>
+              </div>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-semibold">Hoy</span>
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-700/90 text-white text-[10px] font-semibold">Árbol Integrado</span>
+            </div>
+            <p class="text-xs text-[var(--muted)] leading-relaxed">
+              No hace falta esperar 30 años para tener sombra: muchos lotes en venta ya tienen <strong>árboles maduros en vereda</strong> o ejemplares centenarios ocultos que se convierten en el hito de acceso inmediato.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 13: ESCALA HUMANA Y VIDA 24 HS                                -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-5" data-title="13 · Escala Humana y Vida 24 hs">
+        <div class="space-y-1">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700">12 · Escala Humana (Regla 3-30-300)</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Del horario bancario (9 a 18 hs) a un barrio vivo las 24 hs</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
+          <figure class="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--bg)] flex flex-col">
+            <img src="./public/renders/01-manana-cafe-flores.jpg" alt="Mañana" class="w-full aspect-[4/3] object-cover">
+            <div class="p-3.5 space-y-1 flex-1">
+              <span class="font-mono text-[10px] font-bold uppercase text-amber-700">08:30 hs · Mañana</span>
+              <h3 class="font-bold text-sm">Café de especialidad, flores y luz rasante</h3>
+              <p class="text-xs text-[var(--muted)]">La luz natural entra a planta baja y activa el comercio de cercanía desde primera hora.</p>
+            </div>
+          </figure>
+
+          <figure class="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--bg)] flex flex-col">
+            <img src="./public/renders/16-plaza-familias-juegos.jpg" alt="Tarde Familias" class="w-full aspect-[4/3] object-cover">
+            <div class="p-3.5 space-y-1 flex-1">
+              <span class="font-mono text-[10px] font-bold uppercase text-emerald-700">16:30 hs · Tarde</span>
+              <h3 class="font-bold text-sm">Vuelven las familias, chicos y silencio</h3>
+              <p class="text-xs text-[var(--muted)]">Plazas interiores libres de autos con juegos de madera y bancos bajo jacarandás.</p>
+            </div>
+          </figure>
+
+          <figure class="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--bg)] flex flex-col">
+            <img src="./public/renders/10-noche-ojos-en-la-calle.jpg" alt="Noche Ojos en la calle" class="w-full aspect-[4/3] object-cover">
+            <div class="p-3.5 space-y-1 flex-1">
+              <span class="font-mono text-[10px] font-bold uppercase text-indigo-700">22:00 hs · Noche</span>
+              <h3 class="font-bold text-sm">"Ojos en la calle" hasta medianoche</h3>
+              <p class="text-xs text-[var(--muted)]">Pasajes cálidamente iluminados, bares abiertos y ventanas residenciales mirando al pulmón.</p>
+            </div>
+          </figure>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] py-2.5 px-3"><strong class="font-mono text-emerald-700">3 árboles</strong> <span class="text-xs text-[var(--muted)]">visibles desde cada ventana</span></div>
+          <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] py-2.5 px-3"><strong class="font-mono text-emerald-700">Silencio</strong> <span class="text-xs text-[var(--muted)]">-12 dB frente a las avenidas</span></div>
+          <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] py-2.5 px-3"><strong class="font-mono text-emerald-700">24 hs</strong> <span class="text-xs text-[var(--muted)]">Fin de la ciudad fantasma</span></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 14: ETAPAS (EFECTO DOMINÓ REALISTA)                           -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-5" data-title="14 · Etapas · Efecto Dominó">
+        <div class="space-y-1">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700">13 · Hoja de Ruta Cuadra por Cuadra</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Etapas realistas: empezar por lo obvio y escalar por efecto dominó</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-emerald-800">ETAPA 1 · AÑO 1–2</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-bold">Piloto</span>
+            </div>
+            <h3 class="font-bold text-base">Baldíos y lotes en venta hoy</h3>
+            <p class="text-xs text-emerald-950/80 leading-relaxed">Intervención de costo mínimo en baldíos existentes (ej. Tucumán–Suipacha, C02) y lotes bajos ya en venta (C03, C10). Prueba de concepto inmediata y rápida captura de plusvalía.</p>
+          </div>
+
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-amber-800">ETAPA 2 · AÑO 3–5</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-bold">Capa 1</span>
+            </div>
+            <h3 class="font-bold text-base">7 Pasajes + 3 Plazas de Esquinas</h3>
+            <p class="text-xs text-amber-950/80 leading-relaxed">Despliegue de los pasajes directos (0–3p, 0 APH) + plazas en esquinas bajas enfrentadas sobre calles peatonales + primeras medianeras vidriadas integrales.</p>
+          </div>
+
+          <div class="rounded-xl bg-violet-50 border border-violet-200 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-violet-800">ETAPA 3 · AÑO 6–10</span>
+              <span class="px-2 py-0.5 rounded-full bg-violet-700 text-white text-[10px] font-bold">Capa 2</span>
+            </div>
+            <h3 class="font-bold text-base">+10 Calles Internas Condicionales</h3>
+            <p class="text-xs text-violet-950/80 leading-relaxed">Autofinanciada por la plusvalía y TCC: incorporación de edificios condicionales (4–7p sin APH) apareados con demolibles, consolidando la red peatonal y la reconversión masiva.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 items-center">
+          <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[16/9] border border-[var(--border)]">
+            <img src="./public/casos/caso-06-after.jpg" alt="Caso 06" class="w-full h-full object-cover">
+            <figcaption class="absolute bottom-2 left-2.5 px-2.5 py-0.5 rounded bg-black/75 text-white text-[11px]">C06 (Suipacha) · Piloto inmediato sobre tira comercial baja de 2 pisos</figcaption>
+          </figure>
+          <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[16/9] border border-[var(--border)]">
+            <img src="./public/renders/12-pasaje-esmeralda-maipu.jpg" alt="Pasaje Esmeralda Maipú" class="w-full h-full object-cover">
+            <figcaption class="absolute bottom-2 left-2.5 px-2.5 py-0.5 rounded bg-black/75 text-white text-[11px]">Esmeralda ↔ Maipú · Corredor recto a 0° consolidado en Etapa 2</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 15: MOSAICO DE CASOS REALES RELEVADOS                         -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-white shadow-xl border border-[var(--border)] min-h-[580px] lg:min-h-[680px] p-6 sm:p-10 justify-between gap-4" data-title="15 · 15 Casos Reales Relevados">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700">14 · Evidencia en Terreno · Google Street View</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">No es teoría: 15 lotes reales listos para intervenir hoy</h2>
+          </div>
+          <span class="text-xs text-[var(--muted)]">Cada caso tiene enlace directo a su panorama exacto en Google Street View</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
+          <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3]"><img src="./public/casos/caso-02-after.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/75 text-white text-[10px]">C02 · Baldío Suipacha</figcaption></figure>
+          <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3]"><img src="./public/casos/caso-03-after.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/75 text-white text-[10px]">C03 · Lote VENDE</figcaption></figure>
+          <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3]"><img src="./public/casos/caso-05-after.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/75 text-white text-[10px]">C05 · Cruce espejo 0°</figcaption></figure>
+          <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3]"><img src="./public/casos/caso-07-after.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/75 text-white text-[10px]">C07 · Galpón 2p</figcaption></figure>
+          <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3]"><img src="./public/casos/caso-08-after.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/75 text-white text-[10px]">C08 · Tira 1 planta</figcaption></figure>
+          <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3]"><img src="./public/casos/caso-10-after.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/75 text-white text-[10px]">C10 · Portal Córdoba</figcaption></figure>
+          <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3]"><img src="./public/casos/caso-13-after.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/75 text-white text-[10px]">C13 · Galería Florida</figcaption></figure>
+          <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3]"><img src="./public/casos/caso-14-after.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/75 text-white text-[10px]">C14 · Arcos Pórtico</figcaption></figure>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SLIDE 16: CIERRE Y SIMULADOR INTERACTIVO                            -->
+      <!-- =================================================================== -->
+      <section class="slide flex-col rounded-2xl overflow-hidden bg-neutral-950 text-white shadow-2xl border border-black/10 min-h-[580px] lg:min-h-[680px] relative" data-title="16 · Cierre y Simulador Interactivo">
+        <img src="./public/renders/14-plaza-lavalle-maipu.jpg" alt="Plaza Lavalle Maipú" class="absolute inset-0 w-full h-full object-cover opacity-35">
+        <div class="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/80 to-neutral-950/55"></div>
+        <div class="relative z-10 flex-1 p-7 sm:p-12 lg:p-14 flex flex-col justify-between gap-6">
+          <span class="self-start px-3 py-1 rounded-full bg-emerald-500 text-neutral-950 font-mono text-xs font-bold uppercase tracking-wider">Conclusión · Próximos Pasos</span>
+
+          <div class="max-w-3xl space-y-4">
+            <h2 class="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
+              Comprar lo obsoleto hoy para crear el barrio más deseado mañana.
+            </h2>
+            <p class="text-sm sm:text-lg text-white/80 leading-relaxed">
+              Con intervenciones quirúrgicas en lotes sin potencial, respeto absoluto al patrimonio APH y apertura inteligente de medianeras, el Microcentro puede volver a respirar, enfriarse y habitarse — financiándose con el propio valor que crea.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="./index.html" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition shadow-lg">
+              Abrir Simulador 3D GCBA ↗
+            </a>
+            <button onclick="window.print()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition">
+              Exportar / Imprimir PDF
+            </button>
+            <button onclick="goSlide(0)" class="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-white/80 font-medium text-sm transition">
+              ↺ Volver al inicio
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- BOTTOM CONTROLS BAR -->
+  <footer id="deck-footer" class="sticky bottom-0 z-30 shrink-0 bg-white/95 backdrop-blur border-t border-[var(--border)] px-3 sm:px-5 py-2 flex items-center justify-between gap-3">
+    <button id="btn-prev" class="px-3.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold hover:border-[var(--ink)] transition disabled:opacity-35">← Anterior</button>
+    <div id="slide-dots" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"></div>
+    <button id="btn-next" class="px-3.5 py-1.5 rounded-lg bg-[var(--ink)] text-white text-xs font-semibold hover:opacity-90 transition disabled:opacity-35">Siguiente →</button>
+  </footer>
+
+  <!-- SLIDE INDEX OVERLAY MODAL -->
+  <div id="overview-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl max-h-[85vh] rounded-2xl bg-white border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border)]">
+        <strong class="text-sm font-bold">Índice de Diapositivas (16)</strong>
+        <button id="close-overview" class="w-8 h-8 rounded-full bg-[var(--bg)] border border-[var(--border)] font-bold text-xs">✕</button>
+      </div>
+      <div id="overview-grid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let cur = 0;
+
+    function goSlide(idx) {
+      cur = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+      const num = String(cur + 1).padStart(2, '0');
+      const tot = String(slides.length).padStart(2, '0');
+      document.getElementById('slide-counter').textContent = `${num} / ${tot}`;
+      document.getElementById('progress-bar').style.width = `${((cur + 1) / slides.length) * 100}%`;
+      document.getElementById('btn-prev').disabled = cur === 0;
+      document.getElementById('btn-next').disabled = cur === slides.length - 1;
+
+      document.querySelectorAll('.dot-btn').forEach((d, i) => {
+        d.className = `dot-btn h-2 rounded-full transition-all ${i === cur ? 'w-6 bg-emerald-600' : 'w-2 bg-black/15 hover:bg-black/35'}`;
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // Build bottom dots & overview grid
+    const dotsWrap = document.getElementById('slide-dots');
+    const ovGrid = document.getElementById('overview-grid');
+    slides.forEach((s, i) => {
+      const d = document.createElement('button');
+      d.title = s.dataset.title || `Diapositiva ${i + 1}`;
+      d.addEventListener('click', () => goSlide(i));
+      dotsWrap.appendChild(d);
+
+      const item = document.createElement('button');
+      item.className = 'text-left px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] hover:border-emerald-600 transition flex items-center gap-2.5';
+      item.innerHTML = `<span class="font-mono font-bold text-emerald-700">${String(i + 1).padStart(2, '0')}</span><span class="font-medium text-[var(--ink)]">${s.dataset.title || ''}</span>`;
+      item.addEventListener('click', () => {
+        goSlide(i);
+        document.getElementById('overview-modal').classList.add('hidden');
+      });
+      ovGrid.appendChild(item);
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', () => goSlide(cur - 1));
+    document.getElementById('btn-next').addEventListener('click', () => goSlide(cur + 1));
+    document.getElementById('btn-overview').addEventListener('click', () => document.getElementById('overview-modal').classList.remove('hidden'));
+    document.getElementById('close-overview').addEventListener('click', () => document.getElementById('overview-modal').classList.add('hidden'));
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goSlide(cur + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); goSlide(cur - 1); }
+      else if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      } else if (e.key === 'Escape') {
+        document.getElementById('overview-modal').classList.add('hidden');
+      }
+    });
+
+    // Interactive Before/After drag sliders inside slides
+    document.querySelectorAll('.ba-stage').forEach(stage => {
+      const afterEl = stage.querySelector('.ba-after');
+      const divEl = stage.querySelector('.ba-div');
+      let dragging = false;
+      const applyX = (clientX) => {
+        const r = stage.getBoundingClientRect();
+        if (!r.width) return;
+        const pct = Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100));
+        afterEl.style.clipPath = `inset(0 0 0 ${pct}%)`;
+        divEl.style.left = `${pct}%`;
+      };
+      stage.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        stage.setPointerCapture(e.pointerId);
+        applyX(e.clientX);
+      });
+      stage.addEventListener('pointermove', (e) => { if (dragging) applyX(e.clientX); });
+      const stop = () => { dragging = false; };
+      stage.addEventListener('pointerup', stop);
+      stage.addEventListener('pointercancel', stop);
+    });
+
+    goSlide(0);
+  </script>
+</body>
+</html>
