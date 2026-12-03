@@ -15,7 +15,7 @@
       typeLabel: 'Bajo 1–2 pisos',
       today: 'Fachada precaria de chapa acanalada de 2 niveles con aire acondicionado expuesto entre locales bajos ("Crosswise" / "Sedería Duek"). FOT muy subutilizado.',
       proposal: 'Demolición quirúrgica para abrir un umbral peatonal arbolado directo al pulmón de manzana.',
-      afterRender: './public/renders/02-umbral-calle-florida.jpg',
+      afterRender: './public/casos/caso-01-after.jpg',
       photo: './public/casos/caso-01.jpg',
       url: 'https://www.google.com/maps/place/Manuka+Mercado+%26+Cafe/@-34.6044426,-58.3794091,25a,90y,263.14h,100.4t/data=!3m7!1e1!3m5!1sF3V4H5Ev1mr2GMVGMiSQNw!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-10.403690006181662%26panoid%3DF3V4H5Ev1mr2GMVGMiSQNw%26yaw%3D263.14209188050705!7i13312!8i6656!4m6!3m5!1s0x95bccacec53a9663:0x4a2c49174b0d6d9d!8m2!3d-34.6025903!4d-58.3794613!16s%2Fg%2F11vhqf8w2g?entry=ttu',
     },
