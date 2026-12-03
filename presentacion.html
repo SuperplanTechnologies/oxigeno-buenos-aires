@@ -189,34 +189,48 @@
           <h2 class="text-2xl sm:text-4xl font-bold tracking-tight leading-tight">Un centro colmatado, hostil y con propuestas inviables</h2>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch flex-1">
-          <div class="lg:col-span-5 flex flex-col justify-between gap-3">
-            <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] border-l-4 border-l-amber-600 p-4">
-              <div class="font-bold text-sm mb-1">Densidad absoluta y edificios obsoletos</div>
-              <p class="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">Manzanas 100% selladas por torres de oficinas viejas, garajes y locales bajos sin mantenimiento. Sin sol en planta baja, sin verde a menos de 450 m y con isla de calor extrema.</p>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center flex-1">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="rounded-2xl bg-neutral-900 text-white p-6 space-y-3.5">
+              <div class="font-mono text-xs uppercase tracking-wider text-amber-400 font-bold">Por qué el Microcentro hoy no despega</div>
+              <p class="text-lg sm:text-xl font-semibold leading-snug">
+                Se propone convertir oficinas en vivienda <span class="text-amber-300">en lugares donde hoy nadie querría vivir</span>:
+              </p>
+              <ul class="space-y-3 text-sm sm:text-[15px] text-white/90 pt-1 leading-snug">
+                <li class="flex gap-2.5"><span class="font-mono font-bold text-amber-400 shrink-0">01</span><span><strong>Densidad absoluta y obsolescencia:</strong> manzanas selladas sin sol en planta baja, calor extremo y edificios envejecidos.</span></li>
+                <li class="flex gap-2.5"><span class="font-mono font-bold text-amber-400 shrink-0">02</span><span><strong>Ciudad fantasma tras las 19 hs:</strong> caída de actividad, persianas bajas y un entorno poco atractivo e inseguro.</span></li>
+                <li class="flex gap-2.5"><span class="font-mono font-bold text-red-400 shrink-0">03</span><span><strong>Reciclaje inviable sin entorno:</strong> sin verde, silencio ni vida de barrio, reconvertir oficinas en vivienda no cierra ni comercial ni humanamente.</span></li>
+              </ul>
             </div>
-            <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] border-l-4 border-l-amber-600 p-4">
-              <div class="font-bold text-sm mb-1">Caída de actividad y ciudad fantasma</div>
-              <p class="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">Tras el cambio al trabajo híbrido y la retracción de la banca física, persianas bajadas y calles desiertas a partir de las 19 hs vuelven al área poco atractiva e insegura.</p>
-            </div>
-            <div class="rounded-xl bg-red-50 border border-red-200 border-l-4 border-l-red-600 p-4">
-              <div class="font-bold text-sm text-red-900 mb-1">El error de las propuestas actuales</div>
-              <p class="text-xs sm:text-sm text-red-900/85 leading-relaxed"><strong>Intentar reconvertir oficinas en vivienda donde hoy nadie querría vivir:</strong> departamentos dando a pozos oscuros, ruido y asfalto sin calidad de barrio no cierran ni comercial ni humanamente.</p>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3.5">
+                <div class="font-mono text-xl font-bold text-amber-700">&gt;450 m</div>
+                <div class="text-xs text-[var(--muted)] mt-0.5">Distancia al espacio verde más cercano</div>
+              </div>
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3.5">
+                <div class="font-mono text-xl font-bold text-[var(--ink)]">19 hs</div>
+                <div class="text-xs text-[var(--muted)] mt-0.5">Se vacía el barrio al cerrar las oficinas</div>
+              </div>
+              <div class="rounded-xl bg-red-50 border border-red-200 p-3.5">
+                <div class="font-mono text-xl font-bold text-red-700">0 sol</div>
+                <div class="text-xs text-red-900/80 mt-0.5">Contrafrentes oscuros y sin ventilación</div>
+              </div>
             </div>
           </div>
 
-          <div class="lg:col-span-7 grid grid-cols-2 gap-3">
-            <figure class="col-span-2 relative rounded-xl overflow-hidden bg-neutral-900 min-h-[210px]">
+          <div class="lg:col-span-6 grid grid-cols-2 gap-3">
+            <figure class="col-span-2 relative rounded-xl overflow-hidden bg-neutral-900 aspect-[16/9]">
               <img src="./public/casos/caso-02.jpg" alt="Baldío en Suipacha" class="w-full h-full object-cover">
-              <figcaption class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/75 text-white text-[11px] font-medium">Caso Real C02 (Suipacha) · Baldío tapiado entre medianeras ciegas</figcaption>
+              <figcaption class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/75 text-white text-xs font-medium">Caso Real C02 (Suipacha) · Baldío tapiado entre medianeras ciegas</figcaption>
             </figure>
-            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 min-h-[160px]">
+            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3]">
               <img src="./public/casos/caso-03.jpg" alt="Local en venta" class="w-full h-full object-cover">
-              <figcaption class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/75 text-white text-[10.5px]">C03 · Local bajo cerrado en venta</figcaption>
+              <figcaption class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/75 text-white text-[11px]">C03 · Local bajo cerrado en venta</figcaption>
             </figure>
-            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 min-h-[160px]">
+            <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3]">
               <img src="./public/casos/caso-09.jpg" alt="Frente abandonado" class="w-full h-full object-cover">
-              <figcaption class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/75 text-white text-[10.5px]">C09 · Chapas oxidadas y persianas bajas</figcaption>
+              <figcaption class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/75 text-white text-[11px]">C09 · Chapas oxidadas y persianas bajas</figcaption>
             </figure>
           </div>
         </div>
@@ -233,29 +247,29 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-center">
           <div class="lg:col-span-6 space-y-4">
-            <div class="rounded-2xl bg-emerald-950 text-white p-6 space-y-3">
+            <div class="rounded-2xl bg-emerald-950 text-white p-6 space-y-3.5">
               <div class="font-mono text-xs uppercase tracking-wider text-emerald-400 font-bold">Asimetría de precio única</div>
               <p class="text-lg sm:text-xl font-semibold leading-snug">
                 Hoy los lotes más deteriorados del Microcentro <span class="text-emerald-300">no valen casi nada</span> por dos razones que juegan a favor de esta estrategia:
               </p>
-              <ul class="space-y-2.5 text-xs sm:text-sm text-white/85 pt-1">
-                <li class="flex gap-2.5"><span class="font-mono font-bold text-emerald-400">01</span><span><strong>FOT económicamente inviable:</strong> son parcelas demasiado angostas y bajas (1–3 pisos) donde no se puede construir una torre rentable ni justificar obra nueva.</span></li>
-                <li class="flex gap-2.5"><span class="font-mono font-bold text-emerald-400">02</span><span><strong>Entorno hostil sin compradores:</strong> nadie invierte capital en una cuadra degradada con persianas cerradas — el precio de entrada está en mínimos históricos.</span></li>
+              <ul class="space-y-3 text-sm sm:text-[15px] text-white/90 pt-1 leading-snug">
+                <li class="flex gap-2.5"><span class="font-mono font-bold text-emerald-400 shrink-0">01</span><span><strong>FOT económicamente inviable:</strong> son parcelas demasiado angostas y bajas (1–3 pisos) donde no se puede construir una torre rentable ni justificar obra nueva.</span></li>
+                <li class="flex gap-2.5"><span class="font-mono font-bold text-emerald-400 shrink-0">02</span><span><strong>Entorno hostil sin compradores:</strong> nadie invierte capital en una cuadra degradada con persianas cerradas — el precio de entrada está en mínimos históricos.</span></li>
               </ul>
             </div>
 
             <div class="grid grid-cols-3 gap-3">
               <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3.5">
                 <div class="font-mono text-xl font-bold text-emerald-700">30</div>
-                <div class="text-[11px] text-[var(--muted)]">Baldíos / cocheras a 0 m (demolición nula)</div>
+                <div class="text-xs text-[var(--muted)] mt-0.5">Baldíos / cocheras a 0 m (demolición nula)</div>
               </div>
               <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3.5">
                 <div class="font-mono text-xl font-bold text-amber-700">170</div>
-                <div class="text-[11px] text-[var(--muted)]">Lotes bajos 1–3 pisos con FOT subutilizado</div>
+                <div class="text-xs text-[var(--muted)] mt-0.5">Lotes bajos 1–3 pisos con FOT subutilizado</div>
               </div>
               <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3.5">
                 <div class="font-mono text-xl font-bold text-[var(--ink)]">HOY</div>
-                <div class="text-[11px] text-[var(--muted)]">Carteles "VENDE / ALQUILA" en cada cuadra</div>
+                <div class="text-xs text-[var(--muted)] mt-0.5">Carteles "VENDE / ALQUILA" en cada cuadra</div>
               </div>
             </div>
           </div>
