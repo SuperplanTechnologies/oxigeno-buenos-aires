@@ -42,7 +42,7 @@
   };
 
   const MEDIANERAS = {
-    frente_vidriado: { label: 'Frente Vidriado Integral', desc: 'Estructura independiente: abrir la medianera ciega en cafés/academias en PB y frente vidriado hasta los pisos altos.', color: '#3b82a6' },
+    frente_vidriado: { label: 'Frente Vidriado Integral', desc: 'Estructura independiente: abrir la medianera ciega en cafés/academias en PB y frentes vidriados en pisos altos para viviendas recicladas, clínicas y oficinas renovadas.', color: '#3b82a6' },
     jardin_vertical: { label: 'Jardín Vertical', desc: 'Muros verdes que mitigan calor y suavizan la escala.', color: '#3f7d48' },
     balcones: { label: 'Balcones y Ventanas', desc: 'Servidumbre de luz/vista: balcones mirando al pulmón.', color: '#d49a5a' },
     mural: { label: 'Muralismo Porteño', desc: 'Intervenciones artísticas que dan identidad a cada pasaje.', color: '#c25b42' },
