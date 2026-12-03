@@ -1,7 +1,7 @@
 # Oxígeno, Buenos Aires! — Del Microcentro al Biocentro (Plan Maestro)
 
 ## Visión
-Transformar ~50 manzanas del Microcentro porteño (entre Av. Córdoba/Santa Fe, Av. de Mayo/Rivadavia, Av. 9 de Julio y Av. Alem) en el nuevo **Biocentro**: una red paralela peatonal de pulmones de manzana conectados a 0° y 90° mediante la demolición selectiva de piezas chicas/obsoletas a mitad de cuadra (preservando el patrimonio APH), revelando árboles añosos monumentales preexistentes y revitalizando las calles laterales y edificios de oficinas vacíos.
+Transformar ~45–50 manzanas del Microcentro porteño (entre Av. Córdoba, Sarmiento, Av. 9 de Julio y Av. L. N. Alem) en el nuevo **Biocentro**: una red paralela peatonal de pulmones de manzana y plazas internas conectados a 0° y 90° mediante la demolición selectiva de piezas chicas/obsoletas a mitad de cuadra (preservando el patrimonio APH), revelando árboles añosos monumentales preexistentes y **aprovechando la nueva cara expuesta de los edificios adyacentes** (donde la estructura independiente permite abrir la medianera ciega y transformarla en frente vidriado activo — cafés y academias en planta baja, y nuevas fachadas vidriadas con balcones incluso en los pisos altos).
 
 ## Fase 1 — Prototipo 3D + Recorrido Street View + Simulador Base (Completado)
 - Cuadrícula 3D de 50 manzanas con calles etiquetadas, demolición en un clic y capa Potencial de Demolición.
