@@ -282,15 +282,18 @@ def poly_min_dist(ptsA, ptsB):
 
 def compute_optimal_passages(blocks, buildings):
     """
-    Programmatic Dijkstra Urban Surgery Pathfinder:
-    Finds REAL street-to-street through-block passages inside each manzana
-    using ONLY baldíos (0m) and low-rise non-APH buildings (<= 4 floors).
+    Two-tier Programmatic Dijkstra Urban Surgery Pathfinder:
+    - Tier 1 ('directo'): REAL street-to-street passages & facing corners using ONLY
+      baldíos (0m) and low-rise demolibles (1-3 floors, 0 APH).
+    - Tier 2 ('condicional'): Additional 'calles internas' unlocked by pairing at least
+      one demolible (0-3 floors) with conditional non-APH buildings (4-7 floors).
+      Never mixed into Tier 1; toggled separately in the 3D simulator.
     """
     by_block = {}
     for b in buildings:
         by_block.setdefault(b["blockId"], []).append(b)
 
-    def surgery_cost(p):
+    def surgery_cost(p, allow_conditional=False):
         if p["category"] == "patrimonio":
             return None  # Protected APH -> never touch
         if p["category"] == "baldio" or p["h"] <= 2.0:
@@ -299,142 +302,165 @@ def compute_optimal_passages(blocks, buildings):
             return 4.0
         if p["floors"] <= 3:
             return 11.0
-        if p["floors"] <= 4:
-            return 24.0
-        if p["floors"] <= 5:
-            return 42.0
-        return None      # 6+ floors -> too tall/expensive
-
-    passages = []
-    for blk in blocks:
-        plist = by_block.get(blk["id"], [])
-        if len(plist) < 3:
-            continue
-        bx0 = min(pt[0] for pt in blk["pts"])
-        bx1 = max(pt[0] for pt in blk["pts"])
-        bz0 = min(pt[1] for pt in blk["pts"])
-        bz1 = max(pt[1] for pt in blk["pts"])
-        bw = bx1 - bx0
-        bd = bz1 - bz0
-        if bw < 40 or bd < 40:
-            continue
-
-        # Identify which parcels touch N, S, W, E edges of the block
-        edges = {"N": [], "S": [], "W": [], "E": []}
-        costs = {}
-        for i, p in enumerate(plist):
-            c = surgery_cost(p)
-            if c is None:
-                continue
-            costs[i] = c
-            px0 = min(pt[0] for pt in p["pts"])
-            px1 = max(pt[0] for pt in p["pts"])
-            pz0 = min(pt[1] for pt in p["pts"])
-            pz1 = max(pt[1] for pt in p["pts"])
-            if pz0 <= bz0 + 6.0: edges["N"].append(i)
-            if pz1 >= bz1 - 6.0: edges["S"].append(i)
-            if px0 <= bx0 + 6.0: edges["W"].append(i)
-            if px1 >= bx1 - 6.0: edges["E"].append(i)
-
-        viable_ids = list(costs.keys())
-        if not viable_ids:
-            continue
-
-        # Build adjacency among viable low-rise/baldio parcels
-        adj = {i: [] for i in viable_ids}
-        for a_idx in range(len(viable_ids)):
-            i = viable_ids[a_idx]
-            for b_idx in range(a_idx + 1, len(viable_ids)):
-                j = viable_ids[b_idx]
-                if poly_min_dist(plist[i]["pts"], plist[j]["pts"]) <= 2.8:
-                    adj[i].append(j)
-                    adj[j].append(i)
-
-        def run_dijkstra(start_set, end_set):
-            if not start_set or not end_set:
-                return None
-            end_s = set(end_set)
-            pq = []
-            dist = {}
-            prev = {}
-            for s in start_set:
-                dist[s] = costs[s]
-                prev[s] = None
-                heapq.heappush(pq, (costs[s], s))
-            while pq:
-                d, u = heapq.heappop(pq)
-                if d > dist.get(u, 1e9):
-                    continue
-                if u in end_s:
-                    path = []
-                    cur = u
-                    while cur is not None:
-                        path.append(cur)
-                        cur = prev[cur]
-                    path.reverse()
-                    return d, path
-                for v in adj.get(u, []):
-                    nd = d + costs[v]
-                    if nd < dist.get(v, 1e9):
-                        dist[v] = nd
-                        prev[v] = u
-                        heapq.heappush(pq, (nd, v))
+        if not allow_conditional:
             return None
+        if p["floors"] == 4:
+            return 22.0
+        if p["floors"] == 5:
+            return 32.0
+        if p["floors"] == 6:
+            return 44.0
+        if p["floors"] == 7:
+            return 56.0
+        return None      # 8+ floors -> consolidated tower, never touch
 
-        for axis, s_side, e_side, st_label in [
-            ("N–S (0°)", "N", "S", f"{blk['northStreet']} ↔ {blk['southStreet']}"),
-            ("E–O (0°)", "W", "E", f"{blk['westStreet']} ↔ {blk['eastStreet']}"),
-            ("N–E (90°)", "N", "E", f"{blk['northStreet']} ↱ {blk['eastStreet']}"),
-            ("N–O (90°)", "N", "W", f"{blk['northStreet']} ↰ {blk['westStreet']}"),
-            ("S–E (90°)", "S", "E", f"{blk['southStreet']} ↳ {blk['eastStreet']}"),
-            ("S–O (90°)", "S", "W", f"{blk['southStreet']} ↲ {blk['westStreet']}"),
-        ]:
-            res = run_dijkstra(edges[s_side], edges[e_side])
-            if not res:
+    def search_tier(allow_conditional, exclude_blocks=None):
+        exclude_blocks = exclude_blocks or set()
+        found = []
+        for blk in blocks:
+            if blk["id"] in exclude_blocks:
                 continue
-            cost, idxs = res
-            # For 90° L-passages require at least 2 parcels (exclude single corner lots!)
-            if "90°" in axis and len(idxs) < 2:
+            plist = by_block.get(blk["id"], [])
+            if len(plist) < 3:
                 continue
-            if cost > 75:
+            bx0 = min(pt[0] for pt in blk["pts"])
+            bx1 = max(pt[0] for pt in blk["pts"])
+            bz0 = min(pt[1] for pt in blk["pts"])
+            bz1 = max(pt[1] for pt in blk["pts"])
+            if (bx1 - bx0) < 40 or (bz1 - bz0) < 40:
                 continue
-            chosen = [plist[i] for i in idxs]
-            # Flood-fill expansion: annex adjacent baldíos & low-rise (<=3 floors, non-APH) parcels in the same block -> Plaza Interna!
-            plaza_idxs = set(idxs)
-            queue = list(idxs)
-            while queue:
-                cur = queue.pop(0)
-                for nb in adj.get(cur, []):
-                    if nb not in plaza_idxs and plist[nb]["floors"] <= 3 and plist[nb]["category"] != "patrimonio":
-                        plaza_idxs.add(nb)
-                        queue.append(nb)
-            plaza_chosen = [plist[i] for i in sorted(plaza_idxs)]
-            passages.append({
-                "id": f"PAS-{blk['id']}-{s_side}{e_side}",
-                "blockId": blk["id"],
-                "axis": axis,
-                "streets": st_label,
-                "parcelIds": [p["id"] for p in chosen],
-                "plazaParcelIds": [p["id"] for p in plaza_chosen],
-                "parcelCount": len(chosen),
-                "plazaParcelCount": len(plaza_chosen),
-                "baldioCount": sum(1 for p in chosen if p["category"] == "baldio"),
-                "maxFloors": max(p["floors"] for p in chosen),
-                "totalBuiltM2": sum(p["builtM2"] for p in chosen),
-                "passageAreaM2": sum(p["areaM2"] for p in chosen),
-                "plazaAreaM2": sum(p["areaM2"] for p in plaza_chosen),
-                "cost": round(cost, 1),
-                "cx": round(sum(p["cx"] for p in plaza_chosen) / len(plaza_chosen), 1),
-                "cz": round(sum(p["cz"] for p in plaza_chosen) / len(plaza_chosen), 1),
-                "pathPts": [[p["cx"], p["cz"]] for p in chosen],
-            })
 
-    # Keep best passage per block (avoid cluttering same block with 4 overlapping paths)
-    best_per_block = {}
-    for p in sorted(passages, key=lambda x: (0 if "0°" in x["axis"] else 1, x["cost"], x["totalBuiltM2"])):
-        if p["blockId"] not in best_per_block:
-            best_per_block[p["blockId"]] = p
-    passages = sorted(best_per_block.values(), key=lambda x: (x["cost"], x["totalBuiltM2"]))
+            edges = {"N": [], "S": [], "W": [], "E": []}
+            costs = {}
+            for i, p in enumerate(plist):
+                c = surgery_cost(p, allow_conditional=allow_conditional)
+                if c is None:
+                    continue
+                costs[i] = c
+                px0 = min(pt[0] for pt in p["pts"])
+                px1 = max(pt[0] for pt in p["pts"])
+                pz0 = min(pt[1] for pt in p["pts"])
+                pz1 = max(pt[1] for pt in p["pts"])
+                if pz0 <= bz0 + 6.0: edges["N"].append(i)
+                if pz1 >= bz1 - 6.0: edges["S"].append(i)
+                if px0 <= bx0 + 6.0: edges["W"].append(i)
+                if px1 >= bx1 - 6.0: edges["E"].append(i)
+
+            viable_ids = list(costs.keys())
+            if not viable_ids:
+                continue
+
+            adj = {i: [] for i in viable_ids}
+            for a_idx in range(len(viable_ids)):
+                i = viable_ids[a_idx]
+                for b_idx in range(a_idx + 1, len(viable_ids)):
+                    j = viable_ids[b_idx]
+                    if poly_min_dist(plist[i]["pts"], plist[j]["pts"]) <= 2.8:
+                        adj[i].append(j)
+                        adj[j].append(i)
+
+            def run_dijkstra(start_set, end_set):
+                if not start_set or not end_set:
+                    return None
+                end_s = set(end_set)
+                pq = []
+                dist = {}
+                prev = {}
+                for s in start_set:
+                    dist[s] = costs[s]
+                    prev[s] = None
+                    heapq.heappush(pq, (costs[s], s))
+                while pq:
+                    d, u = heapq.heappop(pq)
+                    if d > dist.get(u, 1e9):
+                        continue
+                    if u in end_s:
+                        path = []
+                        cur = u
+                        while cur is not None:
+                            path.append(cur)
+                            cur = prev[cur]
+                        path.reverse()
+                        return d, path
+                    for v in adj.get(u, []):
+                        nd = d + costs[v]
+                        if nd < dist.get(v, 1e9):
+                            dist[v] = nd
+                            prev[v] = u
+                            heapq.heappush(pq, (nd, v))
+                return None
+
+            for axis, s_side, e_side, st_label in [
+                ("N–S (0°)", "N", "S", f"{blk['northStreet']} ↔ {blk['southStreet']}"),
+                ("E–O (0°)", "W", "E", f"{blk['westStreet']} ↔ {blk['eastStreet']}"),
+                ("N–E (90°)", "N", "E", f"{blk['northStreet']} ↱ {blk['eastStreet']}"),
+                ("N–O (90°)", "N", "W", f"{blk['northStreet']} ↰ {blk['westStreet']}"),
+                ("S–E (90°)", "S", "E", f"{blk['southStreet']} ↳ {blk['eastStreet']}"),
+                ("S–O (90°)", "S", "W", f"{blk['southStreet']} ↲ {blk['westStreet']}"),
+            ]:
+                res = run_dijkstra(edges[s_side], edges[e_side])
+                if not res:
+                    continue
+                cost, idxs = res
+                if "90°" in axis and len(idxs) < 2:
+                    continue
+                chosen = [plist[i] for i in idxs]
+                dem_cnt = sum(1 for p in chosen if p["floors"] <= 3)
+                cond_cnt = sum(1 for p in chosen if 4 <= p["floors"] <= 7)
+
+                if allow_conditional:
+                    # STRICT pairing rule: must pair >=1 demolible (0-3p) with >=1 conditional (4-7p)
+                    if dem_cnt < 1 or cond_cnt < 1:
+                        continue
+                    if len(idxs) > 4 or cost > 115:
+                        continue
+                else:
+                    if cond_cnt > 0 or cost > 60:
+                        continue
+
+                # Flood-fill expansion: annex adjacent baldíos & low-rise (<=3 floors, non-APH) -> Plaza Interna
+                plaza_idxs = set(idxs)
+                queue = list(idxs)
+                while queue:
+                    cur = queue.pop(0)
+                    for nb in adj.get(cur, []):
+                        if nb not in plaza_idxs and plist[nb]["floors"] <= 3 and plist[nb]["category"] != "patrimonio":
+                            plaza_idxs.add(nb)
+                            queue.append(nb)
+                plaza_chosen = [plist[i] for i in sorted(plaza_idxs)]
+                found.append({
+                    "id": f"{'COND' if allow_conditional else 'PAS'}-{blk['id']}-{s_side}{e_side}",
+                    "tier": "condicional" if allow_conditional else "directo",
+                    "blockId": blk["id"],
+                    "axis": axis,
+                    "streets": st_label,
+                    "parcelIds": [p["id"] for p in chosen],
+                    "plazaParcelIds": [p["id"] for p in plaza_chosen],
+                    "conditionalParcelIds": [p["id"] for p in chosen if 4 <= p["floors"] <= 7],
+                    "parcelCount": len(chosen),
+                    "plazaParcelCount": len(plaza_chosen),
+                    "baldioCount": sum(1 for p in chosen if p["category"] == "baldio"),
+                    "demolibleCount": dem_cnt,
+                    "conditionalCount": cond_cnt,
+                    "maxFloors": max(p["floors"] for p in chosen),
+                    "totalBuiltM2": sum(p["builtM2"] for p in chosen),
+                    "passageAreaM2": sum(p["areaM2"] for p in chosen),
+                    "plazaAreaM2": sum(p["areaM2"] for p in plaza_chosen),
+                    "cost": round(cost, 1),
+                    "cx": round(sum(p["cx"] for p in plaza_chosen) / len(plaza_chosen), 1),
+                    "cz": round(sum(p["cz"] for p in plaza_chosen) / len(plaza_chosen), 1),
+                    "pathPts": [[p["cx"], p["cz"]] for p in chosen],
+                })
+
+        best_per_block = {}
+        for p in sorted(found, key=lambda x: (0 if "0°" in x["axis"] else 1, x["cost"], x["totalBuiltM2"])):
+            if p["blockId"] not in best_per_block:
+                best_per_block[p["blockId"]] = p
+        return sorted(best_per_block.values(), key=lambda x: (x["cost"], x["totalBuiltM2"]))
+
+    direct_passages = search_tier(allow_conditional=False)
+    direct_blocks = {p["blockId"] for p in direct_passages}
+    conditional_passages = search_tier(allow_conditional=True, exclude_blocks=direct_blocks)
 
     # Also detect "Esquinas Bajas Enfrentadas" (2+ facing corners <= 3 floors, non-APH at same street intersection -> Corner Plaza!)
     corner_plazas = []
@@ -445,24 +471,26 @@ def compute_optimal_passages(blocks, buildings):
             for p in buildings:
                 if p["category"] == "patrimonio" or p["floors"] > 3:
                     continue
-                # Exclude Av. 9 de Julio existing public plazoletas (parcela 0 with huge area)
                 if p["id"].endswith("-0") and p["areaM2"] > 1000:
                     continue
                 if math.hypot(p["cx"] - ix, p["cz"] - iz) <= 34.0:
                     near.append(p)
             distinct_blocks = {p["blockId"] for p in near}
             if len(distinct_blocks) >= 2 and len(near) >= 2:
-                # Expand with any immediately adjacent low-rise parcel in those corner blocks
                 corner_plazas.append({
                     "id": f"ESQ-{ew_name[:4].upper()}-{ns_name[:4].upper()}",
+                    "tier": "directo",
                     "blockId": near[0]["blockId"],
                     "axis": "Esquinas",
                     "streets": f"Esquina {ns_name} y {ew_name}",
                     "parcelIds": [p["id"] for p in near],
                     "plazaParcelIds": [p["id"] for p in near],
+                    "conditionalParcelIds": [],
                     "parcelCount": len(near),
                     "plazaParcelCount": len(near),
                     "baldioCount": sum(1 for p in near if p["category"] == "baldio"),
+                    "demolibleCount": len(near),
+                    "conditionalCount": 0,
                     "maxFloors": max(p["floors"] for p in near),
                     "totalBuiltM2": sum(p["builtM2"] for p in near),
                     "passageAreaM2": sum(p["areaM2"] for p in near),
@@ -473,9 +501,9 @@ def compute_optimal_passages(blocks, buildings):
                     "pathPts": [[p["cx"], p["cz"]] for p in near],
                 })
     corner_plazas.sort(key=lambda x: (-x["plazaAreaM2"], x["cost"]))
-    print(f"  -> Detected {len(corner_plazas)} REAL 'Esquinas Bajas Enfrentadas' corner plazas!")
-    all_ops = passages + corner_plazas
-    print(f"  -> Total discovered opportunities: {len(all_ops)} ({len(passages)} pasajes + {len(corner_plazas)} esquinas enfrentadas)")
+    print(f"  -> Tier 1 Directos (0-3p, 0 APH): {len(direct_passages)} pasajes + {len(corner_plazas)} esquinas enfrentadas")
+    print(f"  -> Tier 2 Condicionales (apareados demolible + 4-7p, 0 APH): {len(conditional_passages)} calles internas")
+    all_ops = direct_passages + corner_plazas + conditional_passages
     return all_ops
 
 
