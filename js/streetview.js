@@ -487,11 +487,9 @@
       beforeCanvas.height = h;
     }
 
-    // 1. Render "Después" (Biocentro): definitive photorealistic render
-    const ctxAfter = afterCanvas.getContext('2d');
-    const photoImg = sit.photo ? loadPhoto(sit.photo, drawScene) : null;
-    if (photoImg) {
-      const imgRatio = photoImg.naturalWidth / photoImg.naturalHeight;
+    // Helper to draw an image onto a canvas with identical zoom/pan framing (100% pixel-aligned Before/After)
+    const drawFramed = (ctx, img) => {
+      const imgRatio = img.naturalWidth / img.naturalHeight;
       const canRatio = w / h;
       let drawW, drawH;
       const zoom = 1.08;
@@ -505,8 +503,15 @@
       const maxShift = (drawW - w) * 0.48;
       const ox = (w - drawW) * 0.5 + svState.panX * maxShift;
       const oy = (h - drawH) * 0.5;
-      ctxAfter.clearRect(0, 0, w, h);
-      ctxAfter.drawImage(photoImg, ox, oy, drawW, drawH);
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(img, ox, oy, drawW, drawH);
+    };
+
+    // 1. Render "Después" (Biocentro): definitive photorealistic render
+    const ctxAfter = afterCanvas.getContext('2d');
+    const photoImg = sit.photo ? loadPhoto(sit.photo, drawScene) : null;
+    if (photoImg) {
+      drawFramed(ctxAfter, photoImg);
 
       // Only grade photo if user explicitly picks a different atmosphere from its natural lighting
       if (svState.atmo !== sit.defaultAtmo) {
@@ -530,14 +535,21 @@
       });
     }
 
-    // 2. Render "Antes" (Microcentro actual) only when compare slider > 0
-    if (svState.comparePct > 0 && window.OxigenoRenderer) {
-      window.OxigenoRenderer.renderToCanvas(beforeCanvas, sit.sceneType, {
-        atmoKey: svState.atmo,
-        isBefore: true,
-        panOffset: svState.panX,
-        seed: 9000 + sit.num * 73,
-      });
+    // 2. Render "Antes" (pixel-aligned architectural line drawing for this exact scene) when compare slider > 0
+    if (svState.comparePct > 0) {
+      const beforeSrc = sit.beforePhoto || (sit.photo ? sit.photo.replace('/renders/', '/renders/before/') : null);
+      const beforeImg = beforeSrc ? loadPhoto(beforeSrc, drawScene) : null;
+      if (beforeImg) {
+        const ctxBefore = beforeCanvas.getContext('2d');
+        drawFramed(ctxBefore, beforeImg);
+      } else if (window.OxigenoRenderer) {
+        window.OxigenoRenderer.renderToCanvas(beforeCanvas, sit.sceneType, {
+          atmoKey: svState.atmo,
+          isBefore: true,
+          panOffset: svState.panX,
+          seed: 9000 + sit.num * 73,
+        });
+      }
     }
 
     // Apply clip-path for Before/After comparison
@@ -559,10 +571,14 @@
     svState.atmo = sit.defaultAtmo;
     svState.panX = 0;
 
-    // Preload connected branch photos for instant transitions
+    // Preload current before line-art & connected branch photos for instant transitions
+    if (sit.photo) loadPhoto(sit.photo.replace('/renders/', '/renders/before/'), () => {});
     sit.branches.forEach(br => {
       const target = getSit(br.to);
-      if (target.photo) loadPhoto(target.photo, () => {});
+      if (target.photo) {
+        loadPhoto(target.photo, () => {});
+        loadPhoto(target.photo.replace('/renders/', '/renders/before/'), () => {});
+      }
     });
 
     const stage = document.getElementById('sv-stage');
