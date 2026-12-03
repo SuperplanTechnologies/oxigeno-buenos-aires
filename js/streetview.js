@@ -810,11 +810,42 @@
 
     const cmpSlider = document.getElementById('sv-compare-slider');
     const cmpToggle = document.getElementById('sv-compare-toggle');
+    const svDivider = document.getElementById('sv-divider');
     if (cmpSlider) {
       cmpSlider.addEventListener('input', (e) => {
         svState.comparePct = Number(e.target.value);
         drawScene();
       });
+    }
+    if (svDivider) {
+      let draggingDiv = false;
+      const setDivFromClientX = (clientX) => {
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width) return;
+        const pct = Math.max(0, Math.min(100, Math.round(((clientX - rect.left) / rect.width) * 100)));
+        svState.comparePct = pct;
+        if (cmpSlider) cmpSlider.value = String(pct);
+        if (cmpToggle) cmpToggle.textContent = pct > 0 ? 'Ocultar Antes' : 'Comparar Antes/Después';
+        drawScene();
+      };
+      svDivider.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        draggingDiv = true;
+        svDivider.setPointerCapture(e.pointerId);
+        setDivFromClientX(e.clientX);
+      });
+      svDivider.addEventListener('pointermove', (e) => {
+        if (!draggingDiv) return;
+        e.stopPropagation();
+        setDivFromClientX(e.clientX);
+      });
+      const endDivDrag = (e) => {
+        if (!draggingDiv) return;
+        e.stopPropagation();
+        draggingDiv = false;
+      };
+      svDivider.addEventListener('pointerup', endDivDrag);
+      svDivider.addEventListener('pointercancel', endDivDrag);
     }
     if (cmpToggle) {
       cmpToggle.addEventListener('click', () => {

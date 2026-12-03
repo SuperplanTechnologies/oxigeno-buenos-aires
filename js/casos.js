@@ -17,7 +17,7 @@
       proposal: 'Demolición de los tres frentes bajos ("Sedería Duek", "Crosswise" y local lindero) para abrir una plaza arbolada al pulmón y vidriar las medianeras vecinas (café/academia en PB + oficinas/viviendas arriba).',
       afterRender: './public/casos/caso-01-after.jpg?v=20261203d',
       photo: './public/casos/caso-01.jpg',
-      url: 'https://www.google.com/maps/place/Manuka+Mercado+%26+Cafe/@-34.6044426,-58.3794091,25a,90y,263.14h,100.4t/data=!3m7!1e1!3m5!1sF3V4H5Ev1mr2GMVGMiSQNw!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-10.403690006181662%26panoid%3DF3V4H5Ev1mr2GMVGMiSQNw%26yaw%3D263.14209188050705!7i13312!8i6656!4m6!3m5!1s0x95bccacec53a9663:0x4a2c49174b0d6d9d!8m2!3d-34.6025903!4d-58.3794613!16s%2Fg%2F11vhqf8w2g?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=F3V4H5Ev1mr2GMVGMiSQNw&viewpoint=-34.6044426,-58.3794091&heading=263.1&pitch=10.4',
     },
     {
       id: 'C02',
@@ -30,7 +30,7 @@
       proposal: 'Acceso inmediato (costo de demolición casi nulo) para abrir una plaza de bolsillo con jardín vertical en ambas medianeras.',
       afterRender: './public/casos/caso-02-after.jpg',
       photo: './public/casos/caso-02.jpg',
-      url: 'https://www.google.com/maps/place/Manuka+Mercado+%26+Cafe/@-34.6044426,-58.3794091,25a,90y,65.83h,98.23t/data=!3m7!1e1!3m5!1sF3V4H5Ev1mr2GMVGMiSQNw!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-8.23211313743252%26panoid%3DF3V4H5Ev1mr2GMVGMiSQNw%26yaw%3D65.83398089937869!7i13312!8i6656!4m6!3m5!1s0x95bccacec53a9663:0x4a2c49174b0d6d9d!8m2!3d-34.6025903!4d-58.3794613!16s%2Fg%2F11vhqf8w2g?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=F3V4H5Ev1mr2GMVGMiSQNw&viewpoint=-34.6044426,-58.3794091&heading=65.8&pitch=8.2',
     },
     {
       id: 'C03',
@@ -43,7 +43,7 @@
       proposal: 'Adquisición directa en mercado para abrir pasaje peatonal a 0° y dar frente verde a la torre vecina.',
       afterRender: './public/casos/caso-03-after.jpg',
       photo: './public/casos/caso-03.jpg',
-      url: 'https://www.google.com/maps/place/Manuka+Mercado+%26+Cafe/@-34.6041617,-58.379423,24a,75y,55.42h,102.46t/data=!3m7!1e1!3m5!1sTKxwS_CwJAhCsh8B7awdtQ!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-12.460080788227643%26panoid%3DTKxwS_CwJAhCsh8B7awdtQ%26yaw%3D55.42378316446034!7i13312!8i6656!4m6!3m5!1s0x95bccacec53a9663:0x4a2c49174b0d6d9d!8m2!3d-34.6025903!4d-58.3794613!16s%2Fg%2F11vhqf8w2g?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=TKxwS_CwJAhCsh8B7awdtQ&viewpoint=-34.6041617,-58.379423&heading=55.4&pitch=12.5',
     },
     {
       id: 'C04',
@@ -56,7 +56,7 @@
       proposal: 'Demolición del cuerpo liso derecho preservando el frente histórico con arcos, abriendo un portal soleado hacia el pulmón.',
       afterRender: './public/casos/caso-04-after.jpg',
       photo: './public/casos/caso-04.jpg',
-      url: 'https://www.google.com/maps/place/Manuka+Mercado+%26+Cafe/@-34.6032086,-58.3794899,23a,75y,71.37h,95.92t/data=!3m7!1e1!3m5!1s68h3nuZUcY0tPBmiRulIRw!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-5.9222161607317645%26panoid%3D68h3nuZUcY0tPBmiRulIRw%26yaw%3D71.36545906542601!7i16384!8i8192!4m6!3m5!1s0x95bccacec53a9663:0x4a2c49174b0d6d9d!8m2!3d-34.6025903!4d-58.3794613!16s%2Fg%2F11vhqf8w2g?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=68h3nuZUcY0tPBmiRulIRw&viewpoint=-34.6032086,-58.3794899&heading=71.4&pitch=5.9',
     },
     {
       id: 'C05',
@@ -69,7 +69,7 @@
       proposal: 'Cruce en espejo con el Caso 04 para lograr una conexión continua a 0° cruzando calle Suipacha de manzana a manzana.',
       afterRender: './public/casos/caso-05-after.jpg',
       photo: './public/casos/caso-05.jpg',
-      url: 'https://www.google.com/maps/place/Manuka+Mercado+%26+Cafe/@-34.6032086,-58.3794899,23a,90y,249.04h,106.3t/data=!3m7!1e1!3m5!1s68h3nuZUcY0tPBmiRulIRw!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-16.29640647025711%26panoid%3D68h3nuZUcY0tPBmiRulIRw%26yaw%3D249.03545285188974!7i16384!8i8192!4m6!3m5!1s0x95bccacec53a9663:0x4a2c49174b0d6d9d!8m2!3d-34.6025903!4d-58.3794613!16s%2Fg%2F11vhqf8w2g?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=68h3nuZUcY0tPBmiRulIRw&viewpoint=-34.6032086,-58.3794899&heading=249.0&pitch=16.3',
     },
     {
       id: 'C06',
@@ -82,7 +82,7 @@
       proposal: 'Reubicación comercial hacia el nuevo patio interior (multiplicando metros de vidriera) y apertura del acceso al Claustro de Estudio.',
       afterRender: './public/casos/caso-06-after.jpg',
       photo: './public/casos/caso-06.jpg',
-      url: 'https://www.google.com/maps/place/Manuka+Mercado+%26+Cafe/@-34.6022044,-58.3795514,21a,75y,54.66h,99.93t/data=!3m7!1e1!3m5!1skt0l8JWKjGwA7ydfxORYwA!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-9.926307758817785%26panoid%3Dkt0l8JWKjGwA7ydfxORYwA%26yaw%3D54.66447212070281!7i16384!8i8192!4m6!3m5!1s0x95bccacec53a9663:0x4a2c49174b0d6d9d!8m2!3d-34.6025903!4d-58.3794613!16s%2Fg%2F11vhqf8w2g?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=kt0l8JWKjGwA7ydfxORYwA&viewpoint=-34.6022044,-58.3795514&heading=54.7&pitch=9.9',
     },
     {
       id: 'C07',
@@ -95,7 +95,7 @@
       proposal: 'Apertura ideal junto a la escena cafetera existente para dar paso al Mercado de Café y Flores de la mañana.',
       afterRender: './public/casos/caso-07-after.jpg',
       photo: './public/casos/caso-07.jpg',
-      url: 'https://www.google.com/maps/place/Visto+In+Italy/@-34.6009437,-58.3796119,19a,90y,59.05h,102.13t/data=!3m7!1e1!3m5!1sXjum05nr28ffKP5UDJ6hIw!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-12.127727040054396%26panoid%3DXjum05nr28ffKP5UDJ6hIw%26yaw%3D59.046833693147384!7i16384!8i8192!4m6!3m5!1s0x95bccac9234ec3dd:0x7b85633dfcdf7ff3!8m2!3d-34.600878!4d-58.3795636!16s%2Fg%2F11n34sqlxq?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=Xjum05nr28ffKP5UDJ6hIw&viewpoint=-34.6009437,-58.3796119&heading=59.0&pitch=12.1',
     },
     {
       id: 'C08',
@@ -108,7 +108,7 @@
       proposal: 'Demolición de bajísimo costo de toda la tira de 1 planta para abrir plaza verde y frente vidriado integral en la medianera lindera (café/librería en PB y pisos altos renovados).',
       afterRender: './public/casos/caso-08-after.jpg',
       photo: './public/casos/caso-08.jpg',
-      url: 'https://www.google.com/maps/place/NEGRO+Cueva+de+caf%C3%A9/@-34.5999243,-58.379683,18a,75y,280.12h,90.86t/data=!3m7!1e1!3m5!1sn-AE7aDuDH5SeBlIQiovMg!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-0.8567780638366855%26panoid%3Dn-AE7aDuDH5SeBlIQiovMg%26yaw%3D280.12139568032734!7i16384!8i8192!4m6!3m5!1s0x95bccab61cfdc51f:0xd4ce4e44c6c59db!8m2!3d-34.600878!4d-58.379564!16s%2Fg%2F11bywk_p03?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=n-AE7aDuDH5SeBlIQiovMg&viewpoint=-34.5999243,-58.379683&heading=280.1&pitch=0.9',
     },
     {
       id: 'C09',
@@ -121,7 +121,7 @@
       proposal: 'Remoción del frente tapiado preservando el árbol de vereda existente, abriendo plaza permeable y frente vidriado integral con café/librería y terrazas en la medianera contigua.',
       afterRender: './public/casos/caso-09-after.jpg',
       photo: './public/casos/caso-09.jpg',
-      url: 'https://www.google.com/maps/place/NEGRO+Cueva+de+caf%C3%A9/@-34.5998321,-58.3796893,18a,75y,278.02h,94.61t/data=!3m7!1e1!3m5!1sXnEGIomDspO1be_xugG_CA!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-4.610610924876909%26panoid%3DXnEGIomDspO1be_xugG_CA%26yaw%3D278.0150564712857!7i16384!8i8192!4m6!3m5!1s0x95bccab61cfdc51f:0xd4ce4e44c6c59db!8m2!3d-34.600878!4d-58.379564!16s%2Fg%2F11bywk_p03?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=XnEGIomDspO1be_xugG_CA&viewpoint=-34.5998321,-58.3796893&heading=278.0&pitch=4.6',
     },
     {
       id: 'C10',
@@ -134,7 +134,7 @@
       proposal: 'Gran portal Norte sobre Av. Córdoba integrando el árbol añoso existente + Frente Vidriado Integral en toda la altura de la medianera de la torre vecina (clínicas, oficinas o vivienda reciclada).',
       afterRender: './public/casos/caso-10-after.jpg',
       photo: './public/casos/caso-10.jpg',
-      url: 'https://www.google.com/maps/place/NEGRO+Cueva+de+caf%C3%A9/@-34.5989612,-58.3805915,18a,75y,5.25h,97.14t/data=!3m7!1e1!3m5!1sOcbrlQkAnWADNBq6VYNDQg!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-7.139519363544949%26panoid%3DOcbrlQkAnWADNBq6VYNDQg%26yaw%3D5.253635581081132!7i16384!8i8192!4m7!3m6!1s0x95bccab61cfdc51f:0xd4ce4e44c6c59db!8m2!3d-34.600878!4d-58.379564!10e5!16s%2Fg%2F11bywk_p03?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=OcbrlQkAnWADNBq6VYNDQg&viewpoint=-34.5989612,-58.3805915&heading=5.3&pitch=7.1',
     },
     {
       id: 'C11',
@@ -147,7 +147,7 @@
       proposal: 'Apertura soleada a 90° desde Av. Córdoba hacia el pulmón interior + Frente Vidriado Integral en las medianeras vecinas (café/academia en PB y balcones de vivienda/clínicas en altura).',
       afterRender: './public/casos/caso-11-after.jpg',
       photo: './public/casos/caso-11.jpg',
-      url: 'https://www.google.com/maps/place/Colorshop/@-34.5989393,-58.3792305,18a,73.9y,177.34h,90.56t/data=!3m7!1e1!3m5!1siwACKvtJwVdAS1Zc6uioQQ!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-0.5633987134942515%26panoid%3DiwACKvtJwVdAS1Zc6uioQQ%26yaw%3D177.3351109316406!7i16384!8i8192!4m15!1m8!3m7!1s0x95bccab61cfdc51f:0xd4ce4e44c6c59db!2sNEGRO+Cueva+de+caf%C3%A9!8m2!3d-34.600878!4d-58.379564!10e5!16s%2Fg%2F11bywk_p03!3m5!1s0x95bccb49b611a103:0x38285d538f82d310!8m2!3d-34.5990879!4d-58.3792758!16s%2Fg%2F11js_sz8lk?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=iwACKvtJwVdAS1Zc6uioQQ&viewpoint=-34.5989393,-58.3792305&heading=177.3&pitch=0.6',
     },
     {
       id: 'C12',
@@ -160,7 +160,7 @@
       proposal: 'Continuidad de los jacarandás de vereda hacia una plaza interna + Frente Vidriado Integral en ambas medianeras vecinas (cafés en PB y lofts/oficinas recicladas hasta los pisos altos).',
       afterRender: './public/casos/caso-12-after.jpg',
       photo: './public/casos/caso-12.jpg',
-      url: 'https://www.google.com/maps/place/Reparaci%C3%B3n+de+valijas+y+repuestos/@-34.5982696,-58.3768623,17a,75y,231.47h,99.73t/data=!3m7!1e1!3m5!1sRwBI0OkcHeDwk8xhcKtOvg!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-9.725074527335778%26panoid%3DRwBI0OkcHeDwk8xhcKtOvg%26yaw%3D231.46779631703055!7i16384!8i8192!4m15!1m8!3m7!1s0x95bccab61cfdc51f:0xd4ce4e44c6c59db!2sNEGRO+Cueva+de+caf%C3%A9!8m2!3d-34.600878!4d-58.379564!10e5!16s%2Fg%2F11bywk_p03!3m5!1s0x95bccaca245c9697:0x74e857bd6f55de2f!8m2!3d-34.5985411!4d-58.3770632!16s%2Fg%2F11bz0d3_dl?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=RwBI0OkcHeDwk8xhcKtOvg&viewpoint=-34.5982696,-58.3768623&heading=231.5&pitch=9.7',
     },
     {
       id: 'C13',
@@ -173,7 +173,7 @@
       proposal: 'Destechado de la cubierta metálica roja y reemplazo por pérgola vegetal a cielo abierto con cafés y frentes vidriados hacia el patio arbolado.',
       afterRender: './public/casos/caso-13-after.jpg',
       photo: './public/casos/caso-13.jpg',
-      url: 'https://www.google.com/maps/place/Reparaci%C3%B3n+de+valijas+y+repuestos/@-34.59814,-58.3753521,16a,75y,256.44h,102.46t/data=!3m7!1e1!3m5!1saxxAYyLCc-DybdaWzSIKLg!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-12.463982696361697%26panoid%3DaxxAYyLCc-DybdaWzSIKLg%26yaw%3D256.443840971002!7i16384!8i8192!4m15!1m8!3m7!1s0x95bccab61cfdc51f:0xd4ce4e44c6c59db!2sNEGRO+Cueva+de+caf%C3%A9!8m2!3d-34.600878!4d-58.379564!10e5!16s%2Fg%2F11bywk_p03!3m5!1s0x95bccaca245c9697:0x74e857bd6f55de2f!8m2!3d-34.5985411!4d-58.3770632!16s%2Fg%2F11bz0d3_dl?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=axxAYyLCc-DybdaWzSIKLg&viewpoint=-34.59814,-58.3753521&heading=256.4&pitch=12.5',
     },
     {
       id: 'C14',
@@ -186,7 +186,7 @@
       proposal: 'Ejemplo de "fachada-pórtico": se preservan los arcos históricos superiores intactos y se libera toda la planta baja como pasaje verde soleado hacia el pulmón.',
       afterRender: './public/casos/caso-14-after.jpg',
       photo: './public/casos/caso-14.jpg',
-      url: 'https://www.google.com/maps/place/Reparaci%C3%B3n+de+valijas+y+repuestos/@-34.5993076,-58.3753396,17a,90y,251.69h,100.49t/data=!3m7!1e1!3m5!1syTMpFumi0YldoVAoaM1Z8g!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-10.49168758333964%26panoid%3DyTMpFumi0YldoVAoaM1Z8g%26yaw%3D251.68929938121065!7i16384!8i8192!4m15!1m8!3m7!1s0x95bccab61cfdc51f:0xd4ce4e44c6c59db!2sNEGRO+Cueva+de+caf%C3%A9!8m2!3d-34.600878!4d-58.379564!10e5!16s%2Fg%2F11bywk_p03!3m5!1s0x95bccaca245c9697:0x74e857bd6f55de2f!8m2!3d-34.5985411!4d-58.3770632!16s%2Fg%2F11bz0d3_dl?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=yTMpFumi0YldoVAoaM1Z8g&viewpoint=-34.5993076,-58.3753396&heading=251.7&pitch=10.5',
     },
     {
       id: 'C15',
@@ -199,7 +199,7 @@
       proposal: 'Nodo emblemático de esquinas bajas enfrentadas: apertura en plaza verde permeable con árboles nativos, bancos y nuevos cafés vidriados en las medianeras laterales.',
       afterRender: './public/casos/caso-15-after.jpg',
       photo: './public/casos/caso-15.jpg',
-      url: 'https://www.google.com/maps/place/Galer%C3%ADas+Pac%C3%ADfico/@-34.5975034,-58.3769105,17a,90y,164.99h,99.23t/data=!3m7!1e1!3m5!1sqHLBD8Rpu9UPPoZGxlHPwg!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D-9.226502998497267%26panoid%3DqHLBD8Rpu9UPPoZGxlHPwg%26yaw%3D164.9900246722618!7i16384!8i8192!4m7!3m6!1s0x95bccacb0b1afcaf:0x8d53a5cf4f399e9c!8m2!3d-34.5992496!4d-58.3747789!10e5!16s%2Fm%2F02rlb3t?entry=ttu',
+      url: 'https://www.google.com/maps/@?api=1&map_action=pano&pano=qHLBD8Rpu9UPPoZGxlHPwg&viewpoint=-34.5975034,-58.3769105&heading=165.0&pitch=9.2',
     },
   ];
 
@@ -306,6 +306,31 @@
     document.getElementById('caso-btn-today')?.addEventListener('click', () => updateCompare(0));
     document.getElementById('caso-btn-split')?.addEventListener('click', () => updateCompare(50));
     document.getElementById('caso-btn-after')?.addEventListener('click', () => updateCompare(100));
+
+    // Direct mouse/touch dragging on the ↔ handle OR anywhere on the photo stage
+    const photoStage = document.getElementById('caso-photo-stage');
+    if (photoStage) {
+      let draggingCompare = false;
+      const setFromClientX = (clientX) => {
+        const rect = photoStage.getBoundingClientRect();
+        if (!rect.width) return;
+        const xPct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+        updateCompare(Math.round(100 - xPct));
+      };
+      photoStage.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button') || e.target.closest('input')) return;
+        draggingCompare = true;
+        photoStage.setPointerCapture(e.pointerId);
+        setFromClientX(e.clientX);
+      });
+      photoStage.addEventListener('pointermove', (e) => {
+        if (!draggingCompare) return;
+        setFromClientX(e.clientX);
+      });
+      const stopCompareDrag = () => { draggingCompare = false; };
+      photoStage.addEventListener('pointerup', stopCompareDrag);
+      photoStage.addEventListener('pointercancel', stopCompareDrag);
+    }
 
     document.getElementById('caso-prev')?.addEventListener('click', () => {
       const list = getFiltered();
