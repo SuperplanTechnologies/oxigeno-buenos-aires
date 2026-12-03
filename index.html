@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Oxígeno, Buenos Aires! — Del Microcentro al Biocentro</title>
-  <meta name="description" content="Simulador Urbano 3D de 50 manzanas, Recorrido Street View peatonal de 10 situaciones con bifurcaciones, Estudio de Renders y Pitch Mode para transformar el Microcentro de Buenos Aires en el Biocentro.">
+  <meta name="description" content="Simulador Urbano 3D con datos reales del GCBA, Recorrido Street View peatonal de 18 situaciones y 15 Casos Reales para abrir pasajes y plazas internas en el Microcentro de Buenos Aires.">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = { darkMode: 'class' };
@@ -78,6 +78,8 @@
           <button id="btn-tool-inspect" class="px-2.5 py-1 rounded-md font-medium transition text-[var(--muted-foreground)]">Inspeccionar</button>
         </div>
 
+        <button id="btn-undo-demo" disabled title="Deshacer última demolición o restauración (Ctrl+Z) · También podés hacer clic derecho sobre una parcela verde para recuperarla" class="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition whitespace-nowrap border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--foreground)] disabled:opacity-40 disabled:cursor-not-allowed">↶ Deshacer</button>
+
         <div class="inline-flex bg-[var(--background)] border border-[var(--border)] rounded-lg p-0.5 text-xs">
           <button data-overlay="arquitectura" class="overlay-btn px-2 py-1 rounded-md font-medium transition text-[var(--muted-foreground)]">Maqueta</button>
           <button data-overlay="plusvalia" class="overlay-btn px-2 py-1 rounded-md font-medium transition text-[var(--muted-foreground)]">Plusvalía</button>
@@ -88,7 +90,7 @@
 
         <button id="btn-data-source" title="Alternar entre parcelas reales (GCBA/OSM) y grilla paramétrica" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition whitespace-nowrap border-emerald-600/40 bg-emerald-600/15 text-emerald-700">Parcelario Real GCBA</button>
 
-        <button id="btn-optimal-passages" title="Resaltar y abrir los pasajes reales calle-a-calle descubiertos algorítmicamente (solo baldíos y edificios bajos, 0 APH)" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition whitespace-nowrap border-amber-500/50 bg-amber-500/15 text-amber-800 hover:bg-amber-500/25">★ Pasajes Óptimos (11)</button>
+        <button id="btn-optimal-passages" title="Resaltar y abrir pasajes calle-a-calle y plazas de esquinas bajas enfrentadas descubiertos sobre datos reales del GCBA (0 APH)" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition whitespace-nowrap border-amber-500/50 bg-amber-500/15 text-amber-800 hover:bg-amber-500/25">★ Pasajes y Plazas (14)</button>
 
         <button id="btn-cam-mode" class="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition whitespace-nowrap border-[var(--border)] bg-[var(--background)]">Caminar 1ª Persona</button>
 
@@ -130,7 +132,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden bg-[var(--card)] border border-[var(--border)] shadow-xl min-h-[460px]">
         <!-- Visual Column -->
         <div class="lg:col-span-6 relative min-h-[260px] lg:min-h-full bg-neutral-900 overflow-hidden">
-          <img id="intro-img" src="./public/renders/08-giro-90-medianeras.jpg" alt="Oxígeno Buenos Aires" class="w-full h-full object-cover transition-all duration-500">
+          <img id="intro-img" src="./public/casos/caso-02-after.jpg" alt="Oxígeno Buenos Aires" class="w-full h-full object-cover transition-all duration-500">
           <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
           <div class="absolute bottom-4 left-4 right-4 text-white">
             <span id="intro-img-tag" class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500 text-neutral-950 font-mono text-[10.5px] font-bold uppercase mb-1.5">Directriz 01</span>
@@ -491,7 +493,7 @@
 
   <!-- Application Scripts -->
   <script src="./js/arch-renderer.js?v=20261202c"></script>
-  <script src="./js/simulator.js?v=20261203b"></script>
+  <script src="./js/simulator.js?v=20261203c"></script>
   <script src="./js/streetview.js?v=20261202f"></script>
   <script src="./js/casos.js?v=20261203a"></script>
   <script>
@@ -508,57 +510,57 @@
       let svInitialized = false;
       let casosInitialized = false;
 
-      // 3-Page Intro Presentation (short highlighted paragraphs for effortless reading)
+      // 3-Page Intro Presentation (grounded, realistic opportunities using real GCBA data)
       const INTRO_PAGES = [
         {
-          tag: 'Directriz 01 · Mucho más espacio verde',
-          kicker: 'Del Microcentro al Biocentro',
-          title: 'Crear mucho más espacio verde y devolverle aire a 50 manzanas',
+          tag: 'Directriz 01 · Oportunidades reales',
+          kicker: 'Del Microcentro al Biocentro · Cirugía puntual',
+          title: 'Abrir pasajes y plazas usando propiedades hoy sin potencial',
           points: [
-            { head: 'Abrir aire donde hoy falta verde:', body: 'El verde más cercano queda a más de 450 m. Multiplicamos suelo permeable y sombra dentro de cada manzana.' },
-            { head: 'Cirugía urbana selectiva:', body: 'Removemos piezas bajas y obsoletas a mitad de cuadra, preservando el 100% de los edificios patrimoniales (APH).' },
-            { head: 'Revelar el verde oculto:', body: 'Ponemos en valor los árboles añosos monumentales (tipas, gomeros, jacarandás) que hoy ya viven escondidos en los pulmones.' },
+            { head: 'Lotes demasiado bajos y angostos:', body: 'El Microcentro está lleno de parcelas de 1 a 3 pisos y baldíos que hoy no tienen viabilidad para desarrollar torres. En vez de esperar lo imposible, son el lugar exacto para abrir aire y verde.' },
+            { head: 'Cero torres ni patrimonio (APH):', body: 'No proponemos arrasar manzanas enteras ni tocar edificios valiosos. Solo intervenimos piezas obsoletas, baldíos y esquinas bajas enfrentadas detectadas en el catastro real del GCBA.' },
+            { head: 'De pasaje angosto a plaza interna:', body: 'Al sumar los lotes bajos contiguos y las esquinas bajas enfrentadas, un simple paso se ensancha en una plaza soleada con árboles nativos.' },
           ],
-          img: './public/renders/08-giro-90-medianeras.jpg',
-          caption: 'Pulmón de Manzana — Vegetación nativa, medianeras verdes y luz solar entrando al corazón del Microcentro.',
+          img: './public/casos/caso-02-after.jpg',
+          caption: 'Caso Real C02 (Suipacha 410) — Remoción de pieza baja sin potencial entre edificios consolidados para abrir una plaza verde.',
           pillars: [
-            { val: '-3.5 °C', lbl: 'Menos isla de calor en verano' },
-            { val: '< 60 m', lbl: 'Distancia real al espacio verde' },
-            { val: '62 ★', lbl: 'Árboles añosos monumentales protegidos' },
+            { val: '170+', lbl: 'Lotes bajos (1–3p) sin potencial hoy' },
+            { val: '30', lbl: 'Baldíos y estacionamientos reales (GCBA)' },
+            { val: '14', lbl: 'Pasajes y plazas de esquinas detectados' },
           ],
         },
         {
-          tag: 'Directriz 02 · Pulmones de manzana compartidos',
-          kicker: 'Una ciudad poética dentro de la ciudad',
-          title: 'Compartir los pulmones de manzana que empiezan a vivir',
+          tag: 'Directriz 02 · Abrir las medianeras',
+          kicker: 'Aprovechar el nuevo frente al verde',
+          title: 'Convertir medianeras ciegas en nuevas fachadas vivas',
           points: [
-            { head: 'De patio oscuro a plaza compartida:', body: 'Los contrafrentes subutilizados se abren y se convierten en la fachada más valiosa de cada edificio.' },
-            { head: 'Abrir la nueva medianera:', body: 'Donde el edificio vecino tiene estructura independiente, se abre la pared ciega en frentes vidriados — cafés o academias en PB, y viviendas recicladas, clínicas u oficinas renovadas en los pisos altos.' },
-            { head: 'Red paralela a 0° y 90°:', body: 'Conectamos pasajes y plazas internas en un circuito peatonal continuo, fresco y silencioso lejos del tránsito.' },
+            { head: 'Estructura independiente:', body: 'Muchas medianeras linderas tienen estructura independiente de hormigón: al abrir el lote bajo contiguo, se puede retirar el muro ciego y abrir un frente vidriado hacia el nuevo verde.' },
+            { head: 'Según la escala del vecino:', body: 'Si el edificio contiguo es chico, suma un café o academia en planta baja. Si es grande, se interviene toda la fachada hasta los pisos altos para viviendas recicladas, clínicas u oficinas renovadas.' },
+            { head: 'Plazas en esquinas enfrentadas:', body: 'Cuando dos o más esquinas bajas se enfrentan en un cruce (como Tucumán y Florida o Viamonte y Suipacha), abrirlas juntas crea una plaza barrial sin demoler un solo edificio consolidado.' },
           ],
-          img: './public/renders/03-patio-gastronomico.jpg',
-          caption: 'Patio Gastronómico Porteño — Pulmones compartidos con jacarandás, pérgolas y medianeras verdes.',
+          img: './public/casos/caso-04-after.jpg',
+          caption: 'Caso Real C04 (Suipacha 574) — Apertura de lote bajo y nuevo frente vidriado sobre la medianera vecina hacia el pasaje.',
           pillars: [
-            { val: '0° / 90°', lbl: 'Red paralela peatonal continua' },
-            { val: '5 Kits', lbl: 'Gastronomía, Estudio, Cultura, Nativa y Movilidad' },
-            { val: '+Fachada', lbl: 'Medianeras verdes y nuevos balcones al sol' },
+            { val: '11', lbl: 'Pasajes calle-a-calle viables (0 APH)' },
+            { val: '3', lbl: 'Plazas en esquinas bajas enfrentadas' },
+            { val: 'Vidriado', lbl: 'Cafés, clínicas, oficinas y vivienda' },
           ],
         },
         {
-          tag: 'Directriz 03 · Que reviva todo el barrio',
-          kicker: 'Respirar para volver a habitar',
-          title: 'Que reviva todo el barrio gracias a poder respirar',
+          tag: 'Directriz 03 · Cuadra por cuadra',
+          kicker: 'Intervenciones viables que reactivan el entorno',
+          title: 'Reactivar el barrio empezando por lo que sí se puede hacer hoy',
           points: [
-            { head: 'Oficinas vacías que vuelven a habitarse:', body: 'Con sol, silencio y vista verde, reciclar torres en vivienda joven, coliving y hostales se vuelve rentable.' },
-            { head: 'Efecto dominó autofinanciado:', body: 'La plusvalía generada en cada etapa (Piloto 4 → Corredor 15 → Red 50) impulsa la siguiente.' },
-            { head: 'Vida segura después de las 19 hs:', body: 'Bares, librerías y ventanas residenciales mirando al pulmón generan "Ojos en la calle" hasta medianoche.' },
+            { head: 'Expectativas realistas:', body: 'No hace falta transformar 50 manzanas de golpe. Con 10 a 15 intervenciones quirúrgicas en lotes sin uso, cada cuadra gana luz natural, ventilación y un motivo para quedarse.' },
+            { head: 'Reconversión posible:', body: 'Al ganar luz y vistas verdes por la medianera abierta, reciclar oficinas obsoletas en viviendas, clínicas, academias o estudios vuelve a tener sentido económico.' },
+            { head: 'Vida más allá de las 19 hs:', body: 'Plazas de bolsillo, cafés en planta baja y vecinos mirando hacia los pasajes iluminados devuelven seguridad y movimiento nocturno al centro.' },
           ],
-          img: './public/renders/10-noche-ojos-en-la-calle.jpg',
-          caption: 'Vida Nocturna (22:00 hs) — Pasajes iluminados, bares abiertos y ventanas residenciales mirando al pulmón.',
+          img: './public/casos/caso-06-after.jpg',
+          caption: 'Caso Real C06 (Suipacha 640) — Tira baja obsoleta reemplazada por plaza permeable y nuevos frentes abiertos.',
           pillars: [
-            { val: '24 hs', lbl: 'Barrio vivo más allá de las 19 hs' },
-            { val: '+Plusvalía', lbl: 'Autofinanciamiento por efecto dominó' },
-            { val: 'Vivienda', lbl: 'Reconversión real de oficinas vacías' },
+            { val: '15', lbl: 'Casos reales relevados en Street View' },
+            { val: '0 APH', lbl: 'Patrimonio histórico 100% intacto' },
+            { val: '24 hs', lbl: 'Barrio vivo más allá del horario de oficina' },
           ],
         },
       ];

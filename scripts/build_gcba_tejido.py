@@ -435,8 +435,48 @@ def compute_optimal_passages(blocks, buildings):
         if p["blockId"] not in best_per_block:
             best_per_block[p["blockId"]] = p
     passages = sorted(best_per_block.values(), key=lambda x: (x["cost"], x["totalBuiltM2"]))
-    print(f"  -> Pathfinder discovered {len(passages)} REAL viable passages across {len(passages)} manzanas (0° & 90°, <=5 floors, 0 APH touched)!")
-    return passages
+
+    # Also detect "Esquinas Bajas Enfrentadas" (2+ facing corners <= 3 floors, non-APH at same street intersection -> Corner Plaza!)
+    corner_plazas = []
+    for ew_name, ew_lat in EW_STREETS:
+        for ns_name, ns_lon in NS_STREETS:
+            ix, iz = latlon_to_xz(ew_lat, ns_lon)
+            near = []
+            for p in buildings:
+                if p["category"] == "patrimonio" or p["floors"] > 3:
+                    continue
+                # Exclude Av. 9 de Julio existing public plazoletas (parcela 0 with huge area)
+                if p["id"].endswith("-0") and p["areaM2"] > 1000:
+                    continue
+                if math.hypot(p["cx"] - ix, p["cz"] - iz) <= 34.0:
+                    near.append(p)
+            distinct_blocks = {p["blockId"] for p in near}
+            if len(distinct_blocks) >= 2 and len(near) >= 2:
+                # Expand with any immediately adjacent low-rise parcel in those corner blocks
+                corner_plazas.append({
+                    "id": f"ESQ-{ew_name[:4].upper()}-{ns_name[:4].upper()}",
+                    "blockId": near[0]["blockId"],
+                    "axis": "Esquinas",
+                    "streets": f"Esquina {ns_name} y {ew_name}",
+                    "parcelIds": [p["id"] for p in near],
+                    "plazaParcelIds": [p["id"] for p in near],
+                    "parcelCount": len(near),
+                    "plazaParcelCount": len(near),
+                    "baldioCount": sum(1 for p in near if p["category"] == "baldio"),
+                    "maxFloors": max(p["floors"] for p in near),
+                    "totalBuiltM2": sum(p["builtM2"] for p in near),
+                    "passageAreaM2": sum(p["areaM2"] for p in near),
+                    "plazaAreaM2": sum(p["areaM2"] for p in near),
+                    "cost": round(sum(1.0 if p["category"] == "baldio" else (4.0 if p["floors"] <= 2 else 11.0) for p in near), 1),
+                    "cx": round(ix, 1),
+                    "cz": round(iz, 1),
+                    "pathPts": [[p["cx"], p["cz"]] for p in near],
+                })
+    corner_plazas.sort(key=lambda x: (-x["plazaAreaM2"], x["cost"]))
+    print(f"  -> Detected {len(corner_plazas)} REAL 'Esquinas Bajas Enfrentadas' corner plazas!")
+    all_ops = passages + corner_plazas
+    print(f"  -> Total discovered opportunities: {len(all_ops)} ({len(passages)} pasajes + {len(corner_plazas)} esquinas enfrentadas)")
+    return all_ops
 
 
 def main():

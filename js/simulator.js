@@ -365,7 +365,7 @@
   }
 
   // Load 100% real GCBA Cadastral Parcels + Manzanas + APH + Arbolado automatically
-  fetch('./public/data/microcentro-gcba.json?v=20261202d')
+  fetch('./public/data/microcentro-gcba.json?v=20261203c')
     .then(r => (r.ok ? r.json() : null))
     .then(json => {
       if (!json || !json.buildings) return;
@@ -874,6 +874,19 @@
     drawPoly(gp, state.nightMode ? '#1e2229' : '#4a4e54', null);
 
     // Draw blocks (real GCBA cadastral manzana polygons OR parametric 45-block grid)
+    const hitPolys = [];
+    const pushHitPoly = (p, pts, isDemolished = false) => {
+      if (!pts || !pts.length || pts.some(pt => !pt)) return;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const pt of pts) {
+        if (pt.x < minX) minX = pt.x;
+        if (pt.x > maxX) maxX = pt.x;
+        if (pt.y < minY) minY = pt.y;
+        if (pt.y > maxY) maxY = pt.y;
+      }
+      hitPolys.push({ p, minX, maxX, minY, maxY, isDemolished });
+    };
+
     if (isReal) {
       for (const b of state.blocks) {
         if (!b.pts) continue;
@@ -881,12 +894,18 @@
         const bPts = b.pts.map(pt => project(pt[0], 0.08, pt[1], basis));
         drawPoly(bPts, state.nightMode ? '#2b3038' : '#c9c3b8', isSel ? '#f0b24a' : (state.nightMode ? '#1a1e24' : '#9c968b'));
       }
-      // Draw lush green permeable garden pads directly on every demolished real GCBA parcel footprint
+      // Draw lush green permeable garden pads directly on every demolished real GCBA parcel footprint (and register them as pickable so they can be restored!)
       if (!state.beforeCompare) {
         for (const p of state.parcels) {
           if (!p.demolished || !p.pts) continue;
+          const isHov = p.id === hoveredParcelId;
           const gPts = p.pts.map(pt => project(pt[0], 0.18, pt[1], basis));
-          drawPoly(gPts, state.nightMode ? '#214d31' : '#589950', state.nightMode ? '#2f6e45' : '#3d7838');
+          drawPoly(
+            gPts,
+            isHov ? (state.nightMode ? '#2f6e45' : '#6cb862') : (state.nightMode ? '#214d31' : '#589950'),
+            isHov ? '#facc15' : (state.nightMode ? '#2f6e45' : '#3d7838')
+          );
+          pushHitPoly(p, gPts, true);
         }
       }
     } else {
@@ -964,6 +983,23 @@
               ctx.beginPath(); ctx.arc(cPt.x, cPt.y, rad, 0, Math.PI * 2); ctx.fill();
             }
           }
+        }
+      }
+      // Also register demolished parametric parcel footprints as pickable so users can click/right-click to restore them
+      if (!state.beforeCompare) {
+        for (const p of state.parcels) {
+          if (!p.demolished) continue;
+          const hw = (p.w - 0.8) / 2, hd = (p.d - 0.8) / 2;
+          const gPts = [
+            project(p.x - hw, 0.24, p.z - hd, basis),
+            project(p.x + hw, 0.24, p.z - hd, basis),
+            project(p.x + hw, 0.24, p.z + hd, basis),
+            project(p.x - hw, 0.24, p.z + hd, basis),
+          ];
+          if (p.id === hoveredParcelId) {
+            drawPoly(gPts, 'rgba(108, 184, 98, 0.55)', '#facc15');
+          }
+          pushHitPoly(p, gPts, true);
         }
       }
     }
@@ -1069,7 +1105,6 @@
     }
 
     // Draw 3D buildings, interior basamentos, Obelisco & trees back-to-front
-    const hitPolys = [];
     for (const item of drawList) {
       if (item.type === 'obelisco') {
         drawPrism(item.x, item.z, 7.5, 7.5, 0.2, 67.5, '#f4f2ec', basis, sunDir, {});
@@ -1128,14 +1163,7 @@
         : drawPrism(p.x, p.z, p.w - 0.8, p.d - 0.8, 0.2, p.h, baseHex, basis, sunDir, bOpts);
 
       if (poly) {
-        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-        for (const pt of poly) {
-          if (pt.x < minX) minX = pt.x;
-          if (pt.x > maxX) maxX = pt.x;
-          if (pt.y < minY) minY = pt.y;
-          if (pt.y > maxY) maxY = pt.y;
-        }
-        hitPolys.push({ p, minX, maxX, minY, maxY });
+        pushHitPoly(p, poly, false);
       }
     }
     lastHitPolys = hitPolys;
@@ -1168,9 +1196,10 @@
       if (isReal && state.passagesMode && state.optimalPassages.length) {
         for (const pas of state.optimalPassages) {
           const isSelPas = pas.id === state.selectedPassageId;
+          const isCorner = pas.axis === 'Esquinas';
           const pts = pas.pathPts.map(pt => project(pt[0], 1.5, pt[1], basis)).filter(Boolean);
           if (pts.length >= 2) {
-            ctx.strokeStyle = isSelPas ? '#facc15' : '#10b981';
+            ctx.strokeStyle = isSelPas ? '#facc15' : (isCorner ? '#f59e0b' : '#10b981');
             ctx.lineWidth = isSelPas ? 5 : 3.2;
             ctx.lineCap = 'round';
             ctx.beginPath();
@@ -1180,10 +1209,10 @@
           }
           const mid = project(pas.cx, 10, pas.cz, basis);
           if (mid && mid.x > 0 && mid.x < W && mid.y > 0 && mid.y < H) {
-            const lbl = `★ ${pas.streets}`;
+            const lbl = isCorner ? `◆ ${pas.streets}` : `★ ${pas.streets}`;
             ctx.font = '700 10px system-ui, sans-serif';
             const tw = ctx.measureText(lbl).width;
-            ctx.fillStyle = isSelPas ? 'rgba(202,138,4,0.95)' : 'rgba(5,122,85,0.92)';
+            ctx.fillStyle = isSelPas ? 'rgba(202,138,4,0.95)' : (isCorner ? 'rgba(180,83,9,0.92)' : 'rgba(5,122,85,0.92)');
             ctx.beginPath();
             ctx.roundRect(mid.x - tw / 2 - 6, mid.y - 9, tw + 12, 18, 5);
             ctx.fill();
@@ -1236,6 +1265,34 @@
   // 5. POINTER / CAMERA / PICKING INTERACTIONS
   // =========================================================================
   let dragging = false, rightDrag = false, startX = 0, startY = 0, lastX = 0, lastY = 0;
+  const demolishHistory = [];
+
+  function setParcelDemolished(p, nextVal) {
+    if (!p || p.category === 'patrimonio' || p.demolished === nextVal) return;
+    demolishHistory.push({ id: p.id, prev: p.demolished });
+    if (demolishHistory.length > 80) demolishHistory.shift();
+    state.beforeCompare = false;
+    p.demolished = nextVal;
+    runSimulation();
+    renderUI();
+  }
+
+  function undoLastDemolish() {
+    while (demolishHistory.length) {
+      const entry = demolishHistory.pop();
+      const p = state.parcels.find(x => x.id === entry.id);
+      if (p) {
+        state.beforeCompare = false;
+        p.demolished = entry.prev;
+        state.selectedParcelId = p.id;
+        state.selectedBlockId = p.blockId;
+        runSimulation();
+        renderUI();
+        return;
+      }
+    }
+    renderUI();
+  }
 
   function pickParcelAt(mx, my) {
     // Iterate front-to-back (reverse of draw order)
@@ -1298,7 +1355,9 @@
           oficina_activa: ['Oficina Activa', 'bg-white/15 text-white'],
           consolidado: ['Consolidado', 'bg-white/15 text-white'],
         };
-        const cm = catMap[hit.category] || ['Parcela GCBA', 'bg-white/15 text-white'];
+        const cm = hit.demolished
+          ? ['Demolida · Plaza / Pasaje', 'bg-emerald-500/30 text-emerald-200 border border-emerald-400/50']
+          : (catMap[hit.category] || ['Parcela GCBA', 'bg-white/15 text-white']);
         catEl.textContent = cm[0];
         catEl.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${cm[1]}`;
         const hTxt = hit.realHeightM != null ? `${hit.realHeightM} m · ` : '';
@@ -1307,9 +1366,10 @@
           <div>${hTxt}${hit.floors} pisos (${hit.landM2.toLocaleString('es-AR')} m²)${smpTxt}</div>
           <div>Score apertura: <strong class="text-white">${hit.demolitionScore}/100</strong> · Valor: <strong class="text-white">USD ${(st?.valueAfterM2 ?? 0).toLocaleString('es-AR')}/m²</strong> ${st?.upliftPercent > 0 ? `<span class="text-emerald-400 font-semibold">+${st.upliftPercent}%</span>` : ''}</div>
         `;
-        document.getElementById('tt-hint').textContent =
-          state.toolMode === 'demolish'
-            ? (hit.category === 'patrimonio' ? 'Edificio protegido (APH) — clic para inspeccionar' : 'Clic para demoler virtualmente y abrir el pulmón')
+        document.getElementById('tt-hint').textContent = hit.demolished
+          ? 'Clic izquierdo o derecho para restaurar este polígono'
+          : state.toolMode === 'demolish'
+            ? (hit.category === 'patrimonio' ? 'Edificio protegido (APH) — clic para inspeccionar' : 'Clic para demoler · Clic derecho para inspeccionar o recuperar')
             : 'Clic para inspeccionar parcela y manzana';
         tt.style.left = Math.min(mx + 14, W - 270) + 'px';
         tt.style.top = Math.max(12, my - 10) + 'px';
@@ -1322,8 +1382,10 @@
   });
 
   window.addEventListener('pointerup', (e) => {
+    const wasRight = rightDrag || e.button === 2;
     const moved = Math.hypot(e.clientX - startX, e.clientY - startY);
     dragging = false;
+    rightDrag = false;
     if (moved > 6 || state.cameraMode !== 'orbital') return;
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left, my = e.clientY - rect.top;
@@ -1332,14 +1394,19 @@
     if (hit) {
       state.selectedParcelId = hit.id;
       state.selectedBlockId = hit.blockId;
-      if (state.toolMode === 'demolish' && hit.category !== 'patrimonio') {
-        state.beforeCompare = false;
-        hit.demolished = !hit.demolished;
-        runSimulation();
+      if (wasRight) {
+        if (hit.demolished) {
+          setParcelDemolished(hit, false);
+        } else {
+          state.activeTab = 'inspector';
+          renderUI();
+        }
+      } else if (state.toolMode === 'demolish' && hit.category !== 'patrimonio') {
+        setParcelDemolished(hit, !hit.demolished);
       } else {
         state.activeTab = 'inspector';
+        renderUI();
       }
-      renderUI();
     }
   });
 
@@ -1349,7 +1416,17 @@
     camTarget.dist = Math.max(140, Math.min(1150, camTarget.dist * (e.deltaY > 0 ? 1.1 : 0.91)));
   }, { passive: false });
 
-  window.addEventListener('keydown', (e) => keys.add(e.key.toLowerCase()));
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      const simView = document.getElementById('sim-view');
+      if (simView && !simView.classList.contains('hidden')) {
+        e.preventDefault();
+        undoLastDemolish();
+        return;
+      }
+    }
+    keys.add(e.key.toLowerCase());
+  });
   window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 
   // =========================================================================
@@ -1547,10 +1624,12 @@
       if (state.dataMode === 'real' && state.passagesMode && state.optimalPassages.length) {
         const totalArea = state.optimalPassages.reduce((acc, pas) => acc + (state.expandPlazas ? (pas.plazaAreaM2 || pas.passageAreaM2 || 0) : (pas.passageAreaM2 || 0)), 0);
         const totalParcels = state.optimalPassages.reduce((acc, pas) => acc + (state.expandPlazas ? (pas.plazaParcelCount || pas.parcelCount) : pas.parcelCount), 0);
+        const cornerCount = state.optimalPassages.filter(p => p.axis === 'Esquinas').length;
+        const passCount = state.optimalPassages.length - cornerCount;
         el.innerHTML = `
           <section class="rounded-xl bg-[var(--background)] border border-emerald-600/35 p-3 space-y-2.5">
             <div class="flex items-center justify-between">
-              <h3 class="font-bold text-xs text-emerald-700">★ ${state.optimalPassages.length} Pasajes → Plazas Internas</h3>
+              <h3 class="font-bold text-xs text-emerald-700">★ ${passCount} Pasajes + ${cornerCount} Esquinas → Plazas</h3>
               <span class="font-mono text-[10px] text-emerald-700 font-semibold">${totalArea.toLocaleString('es-AR')} m²</span>
             </div>
             <div class="grid grid-cols-2 gap-1 bg-[var(--card)] border border-[var(--border)] rounded-lg p-0.5 text-[11px]">
@@ -1559,11 +1638,12 @@
             </div>
             <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
               ${state.expandPlazas
-                ? `Sumando lotes bajos linderos (≤3 pisos, 0 APH) se liberan <strong>${totalParcels} parcelas (${totalArea.toLocaleString('es-AR')} m²)</strong> convirtiendo pasajes en <strong>plazas internas</strong>.`
-                : `Traza mínima calle-a-calle sobre alturas reales del GCBA (${totalParcels} parcelas, 0 APH).`}
+                ? `Sumando lotes bajos linderos y esquinas bajas enfrentadas (≤3 pisos, 0 APH) se liberan <strong>${totalParcels} parcelas (${totalArea.toLocaleString('es-AR')} m²)</strong> en pasajes y plazas.`
+                : `Traza mínima calle-a-calle + esquinas bajas enfrentadas sobre alturas reales del GCBA (${totalParcels} parcelas, 0 APH).`}
             </p>
             <div class="space-y-1.5">
               ${state.optimalPassages.map((pas, i) => {
+                const isCorner = pas.axis === 'Esquinas';
                 const pCnt = state.expandPlazas ? (pas.plazaParcelCount || pas.parcelCount) : pas.parcelCount;
                 const pArea = state.expandPlazas ? (pas.plazaAreaM2 || pas.passageAreaM2 || 0) : (pas.passageAreaM2 || 0);
                 const gained = (pas.plazaParcelCount || pas.parcelCount) - pas.parcelCount;
@@ -1571,10 +1651,10 @@
                 <button data-pas-id="${pas.id}" class="pas-btn w-full text-left p-2.5 rounded-lg border transition ${state.selectedPassageId === pas.id ? 'bg-[var(--card)] border-amber-500 ring-1 ring-amber-500' : 'bg-[var(--card)] border-[var(--border)] hover:border-emerald-600'}">
                   <div class="flex items-center justify-between gap-1">
                     <strong class="text-[11.5px] text-[var(--foreground)]">${i + 1}. ${pas.streets}</strong>
-                    <span class="px-1.5 py-0.5 rounded bg-emerald-600/15 text-emerald-700 font-mono text-[10px] font-bold">${pas.axis}</span>
+                    <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold ${isCorner ? 'bg-amber-500/20 text-amber-800' : 'bg-emerald-600/15 text-emerald-700'}">${isCorner ? '◆ Esquinas' : pas.axis}</span>
                   </div>
                   <div class="text-[10.5px] text-[var(--muted-foreground)] mt-0.5">
-                    ${pCnt} parcelas${state.expandPlazas && gained > 0 ? ` <span class="text-emerald-700 font-semibold">(+${gained} plaza)</span>` : ''} · <strong>${pArea.toLocaleString('es-AR')} m²</strong> verdes · máx ${pas.maxFloors}p
+                    ${pCnt} parcelas${state.expandPlazas && gained > 0 ? ` <span class="text-emerald-700 font-semibold">(+${gained} plaza)</span>` : ''} · <strong>${pArea.toLocaleString('es-AR')} m²</strong> verdes · ${pas.maxFloors === 0 ? 'baldíos' : `máx ${pas.maxFloors}p`}
                   </div>
                 </button>`;
               }).join('')}
@@ -1667,7 +1747,7 @@
         b.pedestrianStreets = !b.pedestrianStreets; runSimulation(); renderUI();
       });
       document.getElementById('insp-demo')?.addEventListener('click', () => {
-        p.demolished = !p.demolished; runSimulation(); renderUI();
+        setParcelDemolished(p, !p.demolished);
       });
       el.querySelectorAll('.kit-btn').forEach(btn => btn.addEventListener('click', () => {
         b.kit = btn.dataset.kit; runSimulation(); renderUI();
@@ -1784,12 +1864,18 @@
     const pasBtn = document.getElementById('btn-optimal-passages');
     if (pasBtn) {
       const cnt = state.optimalPassages.length;
-      pasBtn.textContent = state.passagesMode ? `✓ Pasajes Óptimos (${cnt})` : `★ Pasajes Óptimos (${cnt})`;
+      pasBtn.textContent = state.passagesMode ? `✓ Pasajes y Plazas (${cnt})` : `★ Pasajes y Plazas (${cnt})`;
       pasBtn.className = `px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition whitespace-nowrap ${
         state.passagesMode
           ? 'bg-emerald-700 text-white border-emerald-700 shadow'
           : 'border-amber-500/50 bg-amber-500/15 text-amber-800 hover:bg-amber-500/25'
       } ${state.dataMode !== 'real' ? 'hidden' : ''}`;
+    }
+
+    const undoBtn = document.getElementById('btn-undo-demo');
+    if (undoBtn) {
+      undoBtn.disabled = demolishHistory.length === 0;
+      undoBtn.textContent = demolishHistory.length > 0 ? `↶ Deshacer (${demolishHistory.length})` : '↶ Deshacer';
     }
 
     renderPanel();
@@ -1808,6 +1894,7 @@
   });
   document.getElementById('btn-tool-demolish').addEventListener('click', () => { state.toolMode = 'demolish'; renderUI(); });
   document.getElementById('btn-tool-inspect').addEventListener('click', () => { state.toolMode = 'inspect'; renderUI(); });
+  document.getElementById('btn-undo-demo')?.addEventListener('click', undoLastDemolish);
   document.querySelectorAll('.overlay-btn').forEach(btn => btn.addEventListener('click', () => { state.overlay = btn.dataset.overlay; renderUI(); }));
   document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => { state.activeTab = btn.dataset.tab; renderUI(); }));
 
