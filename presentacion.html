@@ -50,21 +50,49 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Print / Save as PDF: 1 slide per landscape page */
+    /* Print / Save as PDF: fix Chrome flex-pagination bug & fit 1 slide per landscape page */
     @media print {
-      @page { size: 16in 9in; margin: 0; }
-      body { background: #f6f4ef !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      #deck-header, #deck-footer, #overview-modal { display: none !important; }
-      #deck-stage { padding: 0 !important; overflow: visible !important; height: auto !important; }
+      @page { size: landscape; margin: 6mm; }
+      html, body {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        background: #f6f4ef !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #deck-header, #deck-footer, #overview-modal, #progress-wrap {
+        display: none !important;
+      }
+      #deck-stage, #deck-stage > div {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
       .slide {
         display: flex !important;
-        page-break-after: always;
-        break-after: page;
-        min-height: 9in !important;
-        max-height: 9in !important;
-        border-radius: 0 !important;
+        width: 100% !important;
+        min-height: 0 !important;
+        height: 186mm !important;
+        max-height: 186mm !important;
+        overflow: hidden !important;
+        padding: 18px 24px !important;
+        margin: 0 !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        border-radius: 10px !important;
         box-shadow: none !important;
-        border: none !important;
+        animation: none !important;
+      }
+      .slide:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
       }
     }
   </style>
@@ -99,7 +127,7 @@
   </header>
 
   <!-- PROGRESS BAR -->
-  <div class="w-full h-1 bg-black/5 shrink-0">
+  <div id="progress-wrap" class="w-full h-1 bg-black/5 shrink-0">
     <div id="progress-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 6.25%;"></div>
   </div>
 
@@ -875,7 +903,7 @@
             <a href="./index.html" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition shadow-lg">
               Abrir Simulador 3D GCBA ↗
             </a>
-            <button onclick="window.print()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition">
+            <button onclick="printDeckPDF()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition">
               Exportar / Imprimir PDF
             </button>
             <button onclick="goSlide(0)" class="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-white/80 font-medium text-sm transition">
@@ -949,7 +977,21 @@
     document.getElementById('btn-next').addEventListener('click', () => goSlide(cur + 1));
     document.getElementById('btn-overview').addEventListener('click', () => document.getElementById('overview-modal').classList.remove('hidden'));
     document.getElementById('close-overview').addEventListener('click', () => document.getElementById('overview-modal').classList.add('hidden'));
-    document.getElementById('btn-print').addEventListener('click', () => window.print());
+    async function printDeckPDF() {
+      const btn = document.getElementById('btn-print');
+      if (btn) btn.textContent = 'Preparando...';
+      // Ensure every image across all 16 slides is loaded before opening the Print / Save as PDF dialog
+      const imgs = Array.from(document.querySelectorAll('.slide img'));
+      await Promise.all(imgs.map(img => {
+        img.loading = 'eager';
+        if (img.complete) return Promise.resolve();
+        return new Promise(res => { img.onload = res; img.onerror = res; setTimeout(res, 2500); });
+      }));
+      if (btn) btn.textContent = 'PDF';
+      window.print();
+    }
+    document.getElementById('btn-print').addEventListener('click', printDeckPDF);
+    window.printDeckPDF = printDeckPDF;
     document.getElementById('btn-fullscreen').addEventListener('click', () => {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
       else document.exitFullscreen?.();
