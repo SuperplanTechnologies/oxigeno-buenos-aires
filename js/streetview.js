@@ -345,7 +345,7 @@
       blockId: '005-071',
       kit: 'plaza_nativa',
       sceneType: 'plaza_nativa',
-      photo: './public/renders/15-plaza-gomero-centenario.jpg?v=20261204e',
+      photo: './public/renders/15-plaza-gomero-centenario.jpg?v=20261204f',
       defaultAtmo: 'manana',
       tag: '★ Calle-Plaza',
       mapPos: [14, 14],
