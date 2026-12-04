@@ -45,7 +45,7 @@
       blockId: 'M-2-6',
       kit: 'plaza_nativa',
       sceneType: 'umbral',
-      photo: './public/renders/02-umbral-calle-florida.jpg',
+      photo: './public/renders/02-umbral-calle-florida.jpg?v=20261204e',
       defaultAtmo: 'manana',
       tag: '10:00 hs · Umbral',
       mapPos: [25, 22],
@@ -253,7 +253,7 @@
       blockId: '001-006',
       kit: 'plaza_nativa',
       sceneType: 'plaza_nativa',
-      photo: './public/renders/11-plaza-tucuman-suipacha.jpg',
+      photo: './public/renders/11-plaza-tucuman-suipacha.jpg?v=20261204e',
       defaultAtmo: 'atardecer',
       tag: '★ Plaza Interna',
       mapPos: [18, 86],
@@ -339,20 +339,20 @@
     {
       id: 'S15',
       num: 15,
-      title: '15 · Plaza del Gomero Centenario',
-      subtitle: '★ Hallazgo GCBA: un gomero monumental preexistente revelado al despejar el interior de manzana',
+      title: '15 · Calle-Plaza y Ensanche de Cuadra',
+      subtitle: '★ Hallazgo GCBA: remoción de galpón bajo en esquina + pacificación integral en plaza peatonal arbolada',
       location: 'Lavalle ↰ Av. 9 de Julio · Manzana GCBA 005-071',
       blockId: '005-071',
       kit: 'plaza_nativa',
       sceneType: 'plaza_nativa',
-      photo: './public/renders/15-plaza-gomero-centenario.jpg',
+      photo: './public/renders/15-plaza-gomero-centenario.jpg?v=20261204e',
       defaultAtmo: 'manana',
-      tag: '★ Árbol Monumental',
+      tag: '★ Calle-Plaza',
       mapPos: [14, 14],
-      metrics: { deltaT: '-3.8 °C', permeable: '82%', plusvalia: '+34%', horario: '24 hs' },
-      flora: 'Gomero centenario (Ficus elastica) · Helechos nativos · Jardines verticales',
+      metrics: { deltaT: '-3.4 °C', permeable: '78%', plusvalia: '+34%', horario: '24 hs' },
+      flora: 'Jacarandás y tipas jóvenes · Jardines de lluvia · Cafés en PB',
       narrative:
-        'Al liberar las construcciones bajas alrededor de este pulmón, queda al descubierto un gomero monumental centenario con raíces aéreas escultóricas. Bancos circulares de madera abrazan su copa y convierten el centro de manzana en un refugio silencioso a metros de la 9 de Julio.',
+        'Al demoler el galpón negro bajo de la derecha y pacificar la calzada sin autos, los mismos edificios consolidados de ladrillo y balcones ganan una plaza peatonal soleada con nuevos árboles nativos, piedra permeable y plantas bajas abiertas en cafés y librerías.',
       branches: [
         { to: 'S16', label: 'Plaza de Juegos y Familias', dir: '↗', dist: '95 m', pos: { x: 70, y: 72 }, note: '★ Vuelven las familias y chicos al Microcentro' },
         { to: 'S17', label: 'Galería Destechada y Pérgola Botánica', dir: '↖', dist: '110 m', pos: { x: 30, y: 72 }, note: '★ Vieja galería reconvertida a cielo abierto' },
@@ -414,7 +414,7 @@
       blockId: '001-005',
       kit: 'estudio',
       sceneType: 'estudio',
-      photo: './public/renders/18-plaza-de-lluvia.jpg',
+      photo: './public/renders/18-plaza-de-lluvia.jpg?v=20261204e',
       defaultAtmo: 'atardecer',
       tag: '★ Día de Lluvia',
       mapPos: [86, 14],
@@ -537,7 +537,8 @@
 
     // 2. Render "Antes" (pixel-aligned real Microcentro Today photo for this exact scene) when compare slider > 0
     if (svState.comparePct > 0) {
-      const beforeSrc = sit.beforePhoto || (sit.photo ? sit.photo.replace('/renders/', '/renders/before/') + '?v=20261204d' : null);
+      const cleanPhoto = sit.photo ? sit.photo.split('?')[0] : null;
+      const beforeSrc = sit.beforePhoto || (cleanPhoto ? cleanPhoto.replace('/renders/', '/renders/before/') + '?v=20261204d' : null);
       const beforeImg = beforeSrc ? loadPhoto(beforeSrc, drawScene) : null;
       if (beforeImg) {
         const ctxBefore = beforeCanvas.getContext('2d');
