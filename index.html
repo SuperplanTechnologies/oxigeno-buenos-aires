@@ -83,6 +83,8 @@
 
         <button id="btn-undo-demo" disabled title="Deshacer última demolición o restauración (Ctrl+Z) · También podés hacer clic derecho sobre una parcela verde para recuperarla" class="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition whitespace-nowrap border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--foreground)] disabled:opacity-40 disabled:cursor-not-allowed">↶ Deshacer</button>
 
+        <button id="btn-reset-all" title="Restaurar todos los edificios del Microcentro (volver a 0 demolidos)" class="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition whitespace-nowrap border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-red-600 hover:text-red-700">↺ Reiniciar</button>
+
         <div class="inline-flex bg-[var(--background)] border border-[var(--border)] rounded-lg p-0.5 text-xs">
           <button data-overlay="arquitectura" class="overlay-btn px-2 py-1 rounded-md font-medium transition text-[var(--muted-foreground)]">Maqueta</button>
           <button data-overlay="plusvalia" class="overlay-btn px-2 py-1 rounded-md font-medium transition text-[var(--muted-foreground)]">Plusvalía</button>
@@ -496,7 +498,7 @@
 
   <!-- Application Scripts -->
   <script src="./js/arch-renderer.js?v=20261202c"></script>
-  <script src="./js/simulator.js?v=20261203e"></script>
+  <script src="./js/simulator.js?v=20261204a"></script>
   <script src="./js/streetview.js?v=20261203g"></script>
   <script src="./js/casos.js?v=20261203g"></script>
   <script>

@@ -230,7 +230,7 @@
     selectedPassageId: null,
     blocks: parametricCity.blocks,
     parcels: parametricCity.parcels,
-    stagePreset: 1,
+    stagePreset: 0,
     toolMode: 'demolish',
     overlay: 'potencial',
     cameraMode: 'orbital',
@@ -394,7 +394,7 @@
         (p.category === 'candidato' || p.demolitionScore >= 60 || p.side === 'E' || p.side === 'W');
     }
   }
-  applyStage(1);
+  applyStage(0);
 
   let sim = null;
   function runSimulation() {
@@ -881,6 +881,25 @@
 
     // Draw blocks (real GCBA cadastral manzana polygons OR parametric 45-block grid)
     const hitPolys = [];
+    const convexHull2D = (pts) => {
+      if (pts.length <= 3) return pts;
+      const sorted = pts.slice().sort((a, b) => a.x === b.x ? a.y - b.y : a.x - b.x);
+      const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+      const lower = [];
+      for (const p of sorted) {
+        while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+        lower.push(p);
+      }
+      const upper = [];
+      for (let i = sorted.length - 1; i >= 0; i--) {
+        const p = sorted[i];
+        while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+        upper.push(p);
+      }
+      lower.pop();
+      upper.pop();
+      return lower.concat(upper);
+    };
     const pushHitPoly = (p, pts, isDemolished = false) => {
       if (!pts || !pts.length || pts.some(pt => !pt)) return;
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -890,7 +909,8 @@
         if (pt.y < minY) minY = pt.y;
         if (pt.y > maxY) maxY = pt.y;
       }
-      hitPolys.push({ p, minX, maxX, minY, maxY, isDemolished });
+      const hull = isDemolished ? pts : convexHull2D(pts);
+      hitPolys.push({ p, minX, maxX, minY, maxY, hull, isDemolished });
     };
 
     if (isReal) {
@@ -1308,11 +1328,39 @@
     renderUI();
   }
 
+  function resetAllDemolitions() {
+    demolishHistory.length = 0;
+    state.passagesMode = false;
+    state.selectedPassageId = null;
+    state.beforeCompare = false;
+    state.stagePreset = 0;
+    for (const p of state.parcels) p.demolished = false;
+    for (const b of state.blocks) b.pedestrianStreets = false;
+    runSimulation();
+    renderUI();
+  }
+
+  function pointInPoly(mx, my, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].x, yi = poly[i].y;
+      const xj = poly[j].x, yj = poly[j].y;
+      const intersect = ((yi > my) !== (yj > my)) && (mx < ((xj - xi) * (my - yi)) / ((yj - yi) || 1e-9) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
   function pickParcelAt(mx, my) {
-    // Iterate front-to-back (reverse of draw order)
+    // Iterate front-to-back (reverse of draw order) using exact polygon hit testing so tall neighbors never steal clicks from adjacent demolished lots
     for (let i = lastHitPolys.length - 1; i >= 0; i--) {
       const h = lastHitPolys[i];
-      if (mx >= h.minX && mx <= h.maxX && my >= h.minY && my <= h.maxY) return h.p;
+      if (mx < h.minX || mx > h.maxX || my < h.minY || my > h.maxY) continue;
+      if (h.hull && h.hull.length >= 3) {
+        if (pointInPoly(mx, my, h.hull)) return h.p;
+      } else {
+        return h.p;
+      }
     }
     return null;
   }
@@ -1947,6 +1995,7 @@
   document.getElementById('btn-tool-demolish').addEventListener('click', () => { state.toolMode = 'demolish'; renderUI(); });
   document.getElementById('btn-tool-inspect').addEventListener('click', () => { state.toolMode = 'inspect'; renderUI(); });
   document.getElementById('btn-undo-demo')?.addEventListener('click', undoLastDemolish);
+  document.getElementById('btn-reset-all')?.addEventListener('click', resetAllDemolitions);
   document.querySelectorAll('.overlay-btn').forEach(btn => btn.addEventListener('click', () => { state.overlay = btn.dataset.overlay; renderUI(); }));
   document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => { state.activeTab = btn.dataset.tab; renderUI(); }));
 
