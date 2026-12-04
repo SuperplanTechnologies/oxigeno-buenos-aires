@@ -371,7 +371,7 @@
   }
 
   // Load 100% real GCBA Cadastral Parcels + Manzanas + APH + Arbolado automatically
-  fetch('./public/data/microcentro-gcba.json?v=20261203e')
+  fetch('./public/data/microcentro-gcba.json?v=20261204b')
     .then(r => (r.ok ? r.json() : null))
     .then(json => {
       if (!json || !json.buildings) return;
@@ -626,7 +626,7 @@
     }
     if (state.overlay === 'potencial') {
       if (p.category === 'patrimonio') return '#3b74a6';
-      if (p.category === 'baldio') return '#22c55e';
+      if (p.category === 'baldio') return '#eab308';
       if (p.demolitionScore >= 66) return '#cf5936';
       if (p.demolitionScore >= 42) return '#de974e';
       return '#aba7a0';
@@ -1918,7 +1918,7 @@
     } else if (state.overlay === 'potencial') {
       legTitle.textContent = 'Alturas Reales y Potencial';
       legItems.innerHTML =
-        row('#22c55e', 'Baldío / Estacionamiento (0 m)') +
+        row('#eab308', 'Baldío / Estacionamiento (0 m)') +
         row('#d94420', 'Demolible 1–3 pisos (clic demoler)', '×') +
         row('#de974e', 'Condicional 4–7 pisos (sin APH)') +
         row('#3b74a6', 'Patrimonio protegido APH (GCBA)') +

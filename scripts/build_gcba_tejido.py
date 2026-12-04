@@ -540,18 +540,33 @@ def main():
         with open("public/data/microcentro-real.json", "r", encoding="utf-8") as f:
             trees = json.load(f).get("trees", [])
 
-    # Local OSM landmark names
+    # Local OSM landmark names & building footprints (fallback when a parcel SMP is missing from tejido.csv)
     osm_names = []
+    osm_bldgs = []
     if os.path.exists("scripts/osm_microcentro_raw.json"):
         with open("scripts/osm_microcentro_raw.json", "r", encoding="utf-8") as f:
             osm = json.load(f)
         nodes = {e["id"]: (e["lat"], e["lon"]) for e in osm["elements"] if e["type"] == "node"}
         for e in osm["elements"]:
-            if e["type"] == "way" and e.get("tags", {}).get("name"):
+            if e["type"] == "way":
+                tags = e.get("tags", {})
                 cs = [nodes[nid] for nid in e.get("nodes", []) if nid in nodes]
-                if cs:
-                    x, z = latlon_to_xz(sum(c[0] for c in cs)/len(cs), sum(c[1] for c in cs)/len(cs))
-                    osm_names.append((x, z, e["tags"]["name"]))
+                if not cs:
+                    continue
+                x, z = latlon_to_xz(sum(c[0] for c in cs)/len(cs), sum(c[1] for c in cs)/len(cs))
+                if tags.get("name"):
+                    osm_names.append((x, z, tags["name"]))
+                if tags.get("building"):
+                    h_osm = None
+                    if tags.get("height"):
+                        m_h = re.search(r"(\d+(?:\.\d+)?)", str(tags["height"]))
+                        if m_h:
+                            h_osm = float(m_h.group(1))
+                    if h_osm is None and tags.get("building:levels"):
+                        m_l = re.search(r"(\d+(?:\.\d+)?)", str(tags["building:levels"]))
+                        if m_l:
+                            h_osm = float(m_l.group(1)) * 3.2
+                    osm_bldgs.append((x, z, h_osm, tags.get("name", "")))
 
     blocks = []
     blocks_by_id = {}
@@ -582,17 +597,21 @@ def main():
         blocks_by_id[bid] = blk
 
     buildings = []
+    KNOWN_MISSING_HEIGHTS = {
+        "edificio alas": 130.0,
+        "ministerio de justicia": 32.0,
+        "banco ciudad": 28.0,
+        "anses": 26.0,
+    }
     for idx, (smp_raw, smp_norm, avg_lat, avg_lon, pts, area) in enumerate(parsed_parcels):
+        # Skip public median plazoletas (parcela = 0 on Av. 9 de Julio / Viamonte)
+        if smp_norm.endswith("-0"):
+            continue
         cx = round(sum(p[0] for p in pts) / len(pts), 1)
         cz = round(sum(p[1] for p in pts) / len(pts), 1)
         row, col, is_mid, nearest_st, side = infer_street_block(avg_lat, avg_lon)
         best_blk = min(blocks, key=lambda b: (b["cx"] - cx) ** 2 + (b["cz"] - cz) ** 2)
         bid = best_blk["id"]
-
-        # EXACT REAL GCBA PHOTOGRAMMETRIC HEIGHT (0.0 m if not built / open parking lot!)
-        h_raw = heights_map.get(smp_norm, 0.0)
-        h_real = round(min(130.0, max(0.0, h_raw)), 1)
-        floors = 0 if h_real < 2.2 else max(1, int(round(h_real / 3.2)))
 
         aph = aph_map.get(smp_norm)
         osm_name = ""
@@ -604,6 +623,22 @@ def main():
         aph_level = aph["level"] if aph else ("Integral" if "galerías pacífico" in osm_name.lower() else None)
         name = (aph["denom"] if aph and aph["denom"] else "") or osm_name
         addr = (aph["address"] if aph and aph["address"] else nearest_st)
+
+        # EXACT REAL GCBA PHOTOGRAMMETRIC HEIGHT; if SMP missing from tejido.csv, verify via OSM buildings so real towers never vanish!
+        h_raw = heights_map.get(smp_norm, 0.0)
+        if h_raw < 2.2:
+            nl = name.lower()
+            for k, kh in KNOWN_MISSING_HEIGHTS.items():
+                if k in nl:
+                    h_raw = kh
+                    break
+        if h_raw < 2.2:
+            near_osm = [ob for ob in osm_bldgs if math.hypot(ob[0] - cx, ob[1] - cz) < 18.0]
+            if near_osm:
+                explicit = [ob[2] for ob in near_osm if ob[2] is not None]
+                h_raw = max(explicit) if explicit else 22.4  # Real building exists in OSM -> don't flatten to baldío!
+        h_real = round(min(130.0, max(0.0, h_raw)), 1)
+        floors = 0 if h_real < 2.2 else max(1, int(round(h_real / 3.2)))
 
         fot_ratio = round(min(1.0, floors / 12.0), 2)
 
