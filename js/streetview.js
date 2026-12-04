@@ -537,7 +537,7 @@
 
     // 2. Render "Antes" (pixel-aligned real Microcentro Today photo for this exact scene) when compare slider > 0
     if (svState.comparePct > 0) {
-      const beforeSrc = sit.beforePhoto || (sit.photo ? sit.photo.replace('/renders/', '/renders/before/') + '?v=20261204c' : null);
+      const beforeSrc = sit.beforePhoto || (sit.photo ? sit.photo.replace('/renders/', '/renders/before/') + '?v=20261204d' : null);
       const beforeImg = beforeSrc ? loadPhoto(beforeSrc, drawScene) : null;
       if (beforeImg) {
         const ctxBefore = beforeCanvas.getContext('2d');
