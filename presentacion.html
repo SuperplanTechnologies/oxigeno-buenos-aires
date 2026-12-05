@@ -50,6 +50,28 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* Mobile-first legibility & spacious stacking on phones */
+    @media (max-width: 640px) {
+      #deck-stage { padding: 10px 10px 18px !important; align-items: flex-start !important; }
+      .slide {
+        min-height: auto !important;
+        padding: 20px 18px !important;
+        gap: 18px !important;
+        border-radius: 16px !important;
+      }
+      .slide h1 { font-size: 2rem !important; line-height: 1.08 !important; }
+      .slide h2 { font-size: 1.45rem !important; line-height: 1.2 !important; }
+      .slide h3 { font-size: 1.02rem !important; line-height: 1.3 !important; }
+      .slide p, .slide li { font-size: 0.94rem !important; line-height: 1.5 !important; }
+      .slide figcaption { font-size: 0.8rem !important; line-height: 1.35 !important; }
+      .slide .grid-cols-3 { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+      .slide .grid-cols-2:not(.keep-2col) { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+      .slide article.grid-cols-12 { display: flex !important; flex-direction: column !important; }
+      .slide article.grid-cols-12 > img { aspect-ratio: 16 / 10; height: auto !important; }
+      .slide article.grid-cols-12 > div { padding: 14px 16px !important; }
+      .slide .text-\[11px\], .slide .text-\[10\.5px\], .slide .text-\[10px\] { font-size: 0.82rem !important; line-height: 1.4 !important; }
+    }
+
     /* Print / Save as PDF: fix Chrome flex-pagination bug & fit 1 slide per landscape page */
     @media print {
       @page { size: landscape; margin: 6mm; }
@@ -121,8 +143,8 @@
       <span id="slide-counter" class="font-mono text-xs font-bold text-emerald-700 bg-emerald-600/10 px-2.5 py-1 rounded-full">01 / 16</span>
       <button id="btn-overview" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold hover:border-[var(--ink)] transition">Índice</button>
       <button id="btn-fullscreen" class="hidden sm:inline-flex px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold hover:border-[var(--ink)] transition" title="Pantalla completa (F)">Pantalla completa</button>
-      <button id="btn-print" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold hover:border-[var(--ink)] transition" title="Guardar como PDF">PDF</button>
-      <a href="./index.html" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition whitespace-nowrap">Simulador 3D ↗</a>
+      <button id="btn-print" class="hidden sm:inline-flex px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold hover:border-[var(--ink)] transition" title="Guardar como PDF">PDF</button>
+      <a href="./index.html" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition whitespace-nowrap"><span class="sm:hidden">3D ↗</span><span class="hidden sm:inline">Simulador 3D ↗</span></a>
     </div>
   </header>
 
@@ -159,7 +181,7 @@
             </p>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div class="grid grid-cols-2 sm:grid-cols-4 keep-2col gap-3 pt-2">
             <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3">
               <div class="font-mono text-lg sm:text-xl font-bold text-emerald-400">200</div>
               <div class="text-[11px] text-white/80">Baldíos y lotes bajos (0–3p)</div>
@@ -886,7 +908,7 @@
           <span class="text-xs text-[var(--muted)]">Cada caso tiene enlace directo a su panorama exacto en Google Street View</span>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
+        <div class="grid grid-cols-2 sm:grid-cols-4 keep-2col gap-3 flex-1">
           <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3]"><img src="./public/casos/caso-02-after.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/75 text-white text-[10px]">C02 · Baldío Suipacha</figcaption></figure>
           <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3]"><img src="./public/casos/caso-03-after.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/75 text-white text-[10px]">C03 · Lote VENDE</figcaption></figure>
           <figure class="relative rounded-xl overflow-hidden bg-neutral-900 aspect-[4/3]"><img src="./public/casos/caso-05-after.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/75 text-white text-[10px]">C05 · Cruce espejo 0°</figcaption></figure>
@@ -934,10 +956,11 @@
   </main>
 
   <!-- BOTTOM CONTROLS BAR -->
-  <footer id="deck-footer" class="sticky bottom-0 z-30 shrink-0 bg-white/95 backdrop-blur border-t border-[var(--border)] px-3 sm:px-5 py-2 flex items-center justify-between gap-3">
-    <button id="btn-prev" class="px-3.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-semibold hover:border-[var(--ink)] transition disabled:opacity-35">← Anterior</button>
-    <div id="slide-dots" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"></div>
-    <button id="btn-next" class="px-3.5 py-1.5 rounded-lg bg-[var(--ink)] text-white text-xs font-semibold hover:opacity-90 transition disabled:opacity-35">Siguiente →</button>
+  <footer id="deck-footer" class="sticky bottom-0 z-30 shrink-0 bg-white/95 backdrop-blur border-t border-[var(--border)] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 sm:gap-3">
+    <button id="btn-prev" class="px-4 py-2 sm:px-3.5 sm:py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-sm sm:text-xs font-semibold hover:border-[var(--ink)] transition disabled:opacity-35 shrink-0">← Anterior</button>
+    <span id="mobile-swipe-hint" class="sm:hidden text-xs text-[var(--muted)] font-medium truncate text-center">Deslizá para avanzar</span>
+    <div id="slide-dots" class="hidden sm:flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"></div>
+    <button id="btn-next" class="px-4 py-2 sm:px-3.5 sm:py-1.5 rounded-lg bg-[var(--ink)] text-white text-sm sm:text-xs font-semibold hover:opacity-90 transition disabled:opacity-35 shrink-0">Siguiente →</button>
   </footer>
 
   <!-- SLIDE INDEX OVERLAY MODAL -->
@@ -968,6 +991,8 @@
       document.querySelectorAll('.dot-btn').forEach((d, i) => {
         d.className = `dot-btn h-2 rounded-full transition-all ${i === cur ? 'w-6 bg-emerald-600' : 'w-2 bg-black/15 hover:bg-black/35'}`;
       });
+      const mobHint = document.getElementById('mobile-swipe-hint');
+      if (mobHint) mobHint.textContent = slides[cur]?.dataset.title || `${num} / ${tot}`;
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -1047,6 +1072,27 @@
       stage.addEventListener('pointerup', stop);
       stage.addEventListener('pointercancel', stop);
     });
+
+    // Touch swipe navigation on phones (ignores interactive Before/After sliders)
+    let touchStartX = 0, touchStartY = 0, touchIgnore = false;
+    const deckStage = document.getElementById('deck-stage');
+    if (deckStage) {
+      deckStage.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1 || e.target.closest('.ba-stage')) { touchIgnore = true; return; }
+        touchIgnore = false;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      deckStage.addEventListener('touchend', (e) => {
+        if (touchIgnore || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) goSlide(cur + 1);
+          else goSlide(cur - 1);
+        }
+      }, { passive: true });
+    }
 
     goSlide(0);
   </script>
